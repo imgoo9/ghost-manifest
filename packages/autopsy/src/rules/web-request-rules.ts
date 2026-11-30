@@ -2,6 +2,10 @@ import * as walk from 'acorn-walk';
 import type { RuleContext, Finding, FindingMetadata } from '../types';
 import { resolveMemberChain, isChromeAPICall } from '../utils/ast-helpers';
 
+interface FunctionDeclarations {
+  [name: string]: any;
+}
+
 const WEB_REQUEST_EVENTS = [
   'onBeforeRequest', 'onBeforeSendHeaders', 'onHeadersReceived',
   'onAuthRequired', 'onBeforeRedirect', 'onSendHeaders',
@@ -70,13 +74,44 @@ export function detectWebRequestBlocking(
           return;
         }
         
+        // Build a map of named function declarations in the same file for callback resolution
+        const functionDeclarations: FunctionDeclarations = {};
+        walk.simple(ast, {
+          FunctionDeclaration(node: any) {
+            if (node.id?.name) {
+              functionDeclarations[node.id.name] = node;
+            }
+          }
+        });
+
+        // Resolve callback: if it's an Identifier, look up the FunctionDeclaration
+        let callbackBody = callback?.body;
+        if (callback?.type === 'Identifier' && functionDeclarations[callback.name]) {
+          callbackBody = functionDeclarations[callback.name].body;
+        }
+
         // Analyze callback for return behaviors and conditions (recursive search)
-        if (callback?.body) {
+        if (callbackBody) {
           const foundReturnBehaviors: string[] = [];
-          
+          const identifiersAssignedBeforeReturn = new Set<string>();
+
+          // First pass: track variable assignments (var/let/const) and assignments that could be returned
+          walk.simple(callbackBody, {
+            VariableDeclarator(node: any) {
+              if (node.id?.type === 'Identifier' && node.init) {
+                identifiersAssignedBeforeReturn.add(node.id.name);
+              }
+            },
+            AssignmentExpression(node: any) {
+              if (node.left?.type === 'Identifier') {
+                identifiersAssignedBeforeReturn.add(node.left.name);
+              }
+            }
+          });
+
           const analyzeNode = (n: any) => {
             if (!n) return;
-            
+
             // Handle ReturnStatement with ObjectExpression
             if (n.type === 'ReturnStatement' && n.argument?.type === 'ObjectExpression') {
               for (const prop of n.argument.properties) {
@@ -87,20 +122,50 @@ export function detectWebRequestBlocking(
                 } else if (prop.key?.type === 'Literal') {
                   keyName = String(prop.key.value);
                 }
-                
+
                 if (keyName === 'cancel') foundReturnBehaviors.push('cancel');
                 if (keyName === 'redirectUrl') foundReturnBehaviors.push('redirectUrl');
                 if (keyName === 'requestHeaders') foundReturnBehaviors.push('modifyHeaders');
                 if (keyName === 'responseHeaders') foundReturnBehaviors.push('modifyHeaders');
               }
             }
-            
+
+            // Handle ReturnStatement with Identifier: check if it's one of the tracked identifiers
+            if (n.type === 'ReturnStatement' && n.argument?.type === 'Identifier') {
+              if (identifiersAssignedBeforeReturn.has(n.argument.name)) {
+                // This identifier was assigned before return; we need to infer return behaviors
+                // by checking the assignment expressions that set properties on it
+                walk.simple(callbackBody, {
+                  AssignmentExpression(assignNode: any) {
+                    if (
+                      assignNode.left?.type === 'MemberExpression' &&
+                      assignNode.left.object?.type === 'Identifier' &&
+                      assignNode.left.object.name === n.argument.name
+                    ) {
+                      // Property assigned on the returned identifier
+                      let keyName: string | undefined;
+                      if (assignNode.left.property?.type === 'Identifier') {
+                        keyName = assignNode.left.property.name;
+                      } else if (assignNode.left.property?.type === 'Literal') {
+                        keyName = String(assignNode.left.property.value);
+                      }
+
+                      if (keyName === 'cancel') foundReturnBehaviors.push('cancel');
+                      if (keyName === 'redirectUrl') foundReturnBehaviors.push('redirectUrl');
+                      if (keyName === 'requestHeaders') foundReturnBehaviors.push('modifyHeaders');
+                      if (keyName === 'responseHeaders') foundReturnBehaviors.push('modifyHeaders');
+                    }
+                  }
+                });
+              }
+            }
+
             // Handle IfStatement - recursively analyze consequent and alternate
             if (n.type === 'IfStatement') {
               if (n.consequent) analyzeNode(n.consequent);
               if (n.alternate) analyzeNode(n.alternate);
             }
-            
+
             // Walk child nodes (skip non-node objects)
             for (const key of Object.keys(n)) {
               if (key === 'loc' || key === 'start' || key === 'end' || key === 'range') continue;
@@ -112,7 +177,7 @@ export function detectWebRequestBlocking(
               }
             }
           };
-          analyzeNode(callback.body);
+          analyzeNode(callbackBody);
           
           // Add found behaviors to metadata
           for (const b of foundReturnBehaviors) {
@@ -122,8 +187,8 @@ export function detectWebRequestBlocking(
           }
           
           // Detect conditions in the callback
-          if (callback.body.type === 'BlockStatement') {
-            for (const stmt of callback.body.body) {
+          if (callbackBody && callbackBody.type === 'BlockStatement') {
+            for (const stmt of callbackBody.body) {
               if (stmt.type === 'IfStatement') {
                 metadata.conditions!.push('conditional');
               }
