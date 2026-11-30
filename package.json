@@ -1,0 +1,24 @@
+{
+  "name": "ghost-manifest",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^26.6.11",
+    "acorn": "^8.19.0",
+    "acorn-walk": "^8.3.5",
+    "fast-check": "^4.11.0",
+    "puppeteer-core": "^25.19.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

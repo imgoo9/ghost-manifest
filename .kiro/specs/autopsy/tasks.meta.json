@@ -1,0 +1,219 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Set up project structure and core types": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051695
+      },
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039057433
+      }
+    ],
+    "2.1 Implement AST helper utilities in src/utils/ast-helpers.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051701
+      },
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039189085
+      }
+    ],
+    "2.2 Implement HTML parser in src/utils/html-parser.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051705
+      },
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039384807
+      }
+    ],
+    "2.3 Implement snippet extractor in src/utils/snippet-extractor.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051707
+      },
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039384820
+      }
+    ],
+    "2.4 Implement path resolver in src/utils/path-resolver.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051709
+      },
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039384826
+      }
+    ],
+    "3.1 Create manifest parser in src/pipeline/manifest-parser.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051712
+      }
+    ],
+    "3.2 Implement manifest-level detection rules in src/rules/manifest-rules.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051713
+      }
+    ],
+    "4.1 Create script discovery in src/pipeline/script-discovery.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051715
+      }
+    ],
+    "5.1 Create AST analyzer in src/pipeline/ast-analyzer.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051717
+      }
+    ],
+    "6.1 Create webRequest rules in src/rules/web-request-rules.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051720
+      }
+    ],
+    "7.1 Create deprecated API rules in src/rules/deprecated-api-rules.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051722
+      }
+    ],
+    "8.1 Create service worker rules in src/rules/service-worker-rules.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051723
+      }
+    ],
+    "9.1 Create migration recipes module in src/rules/migration-recipes.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051726
+      }
+    ],
+    "10.1 Create rule registry in src/rules/registry.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051728
+      }
+    ],
+    "10.2 Create rule engine in src/pipeline/rule-engine.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051731
+      }
+    ],
+    "11.1 Create report generator in src/pipeline/report-generator.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051733
+      }
+    ],
+    "12.1 Create library entry point in src/index.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051735
+      }
+    ],
+    "13.1 Create CLI entry point in src/cli.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051737
+      }
+    ],
+    "14.1 Create PixelBlock specimen tests in src/__tests__/specimens/pixelblock.test.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051739
+      }
+    ],
+    "14.2 Create fake-request-header specimen tests in src/__tests__/specimens/fake-request-header.test.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051742
+      }
+    ],
+    "15.1 Create fast-check arbitraries in src/__tests__/properties/arbitraries.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051744
+      }
+    ],
+    "15.2 Create determinism property test in src/__tests__/properties/determinism.test.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051746
+      }
+    ],
+    "15.3 Create manifest detection property tests in src/__tests__/properties/manifest-detection.test.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051748
+      }
+    ],
+    "15.4 Create script discovery property tests in src/__tests__/properties/script-discovery.test.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051750
+      }
+    ],
+    "15.5 Create report structure property tests in src/__tests__/properties/report-structure.test.ts": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051753
+      }
+    ],
+    "16.1 Add package scripts and documentation": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051755
+      }
+    ],
+    "16.2 Run full test suite and verify coverage": [
+      {
+        "executionId": "40abd759-9f7f-4cb9-9f9a-25c89b8fce85",
+        "chatSessionId": "sess_b5c085e1-72e9-44cb-ad6f-0b17d462be1a",
+        "timestamp": 1796039051757
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Block writes to specimens",
+      "trigger": "PreToolUse",
+      "matcher": ".*write.*specimens",
+      "action": {
+        "type": "command",
+        "command": "echo '{\"hookSpecificOutput\":{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"specimens/ is read-only to preserve original extension corpses\"}}' && exit 2"
+      }
+    }
+  ]
+}

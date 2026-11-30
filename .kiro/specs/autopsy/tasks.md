@@ -6,7 +6,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
 
 ## Tasks
 
-- [ ] 1. Set up project structure and core types
+- [-] 1. Set up project structure and core types
   - Create packages/autopsy directory with package.json, tsconfig.json, and src/ folder
   - Install dependencies: acorn, acorn-walk, vitest, fast-check
   - Define TypeScript types in src/types.ts: Severity, Finding, AutopsyReport, ManifestData, RuleContext, RuleDetector, RuleDefinition
@@ -15,19 +15,19 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
   - _Requirements: 7.1-7.11, 9.4_
 
 - [ ] 2. Implement utility functions
-  - [ ] 2.1 Implement AST helper utilities in src/utils/ast-helpers.ts
+  - [-] 2.1 Implement AST helper utilities in src/utils/ast-helpers.ts
     - Write resolveMemberChain function to extract member expression chains (chrome.foo.bar)
     - Write isChromeAPICall function to match specific Chrome API patterns
     - Write unit tests for member chain resolution with various expression types
     - _Requirements: 4.1-4.4, 5.1-5.6_
 
-  - [ ] 2.2 Implement HTML parser in src/utils/html-parser.ts
+  - [-] 2.2 Implement HTML parser in src/utils/html-parser.ts
     - Write extractScriptSources function to extract <script src="..."> from HTML strings
     - Use regex pattern to match script tags and capture src attributes
     - Write unit tests for HTML script extraction with various HTML structures
     - _Requirements: 2.2-2.3_
 
-  - [ ] 2.3 Implement snippet extractor in src/utils/snippet-extractor.ts
+  - [-] 2.3 Implement snippet extractor in src/utils/snippet-extractor.ts
     - Write extractSnippet function to read file and extract N lines around target line
     - Handle edge cases: file start, file end, missing files
     - Write unit tests for snippet extraction with various line ranges
@@ -40,7 +40,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - _Requirements: 2.4_
 
 - [ ] 3. Implement manifest parser pipeline stage
-  - [ ] 3.1 Create manifest parser in src/pipeline/manifest-parser.ts
+  - [~] 3.1 Create manifest parser in src/pipeline/manifest-parser.ts
     - Write parseManifest function that reads and parses manifest.json
     - Extract all ManifestData fields: manifestVersion, name, version, permissions, background, browserAction, pageAction, CSP, etc.
     - Handle JSON parse errors gracefully
@@ -48,7 +48,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - Write unit tests for manifest parsing with valid and invalid manifests
     - _Requirements: 1.1, 7.2-7.3_
 
-  - [ ] 3.2 Implement manifest-level detection rules in src/rules/manifest-rules.ts
+  - [~] 3.2 Implement manifest-level detection rules in src/rules/manifest-rules.ts
     - Write detectManifestVersion rule (checks manifest_version === 2)
     - Write detectBackgroundScripts rule (checks background.scripts or background.page)
     - Write detectBackgroundPersistent rule (checks background.persistent)
@@ -64,7 +64,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - _Requirements: 1.1-1.10_
 
 - [ ] 4. Implement script discovery pipeline stage
-  - [ ] 4.1 Create script discovery in src/pipeline/script-discovery.ts
+  - [~] 4.1 Create script discovery in src/pipeline/script-discovery.ts
     - Write discoverScripts function that extracts all JS file paths from manifest
     - Collect scripts from background.scripts array
     - Collect scripts from background.page HTML file (parse with extractScriptSources)
@@ -75,7 +75,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - _Requirements: 2.1-2.5_
 
 - [ ] 5. Implement AST analysis pipeline stage
-  - [ ] 5.1 Create AST analyzer in src/pipeline/ast-analyzer.ts
+  - [~] 5.1 Create AST analyzer in src/pipeline/ast-analyzer.ts
     - Write parseScript function that uses acorn to parse JavaScript files
     - Configure acorn with ecmaVersion: 2020, sourceType: 'script'
     - Return AST on success
@@ -84,7 +84,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - _Requirements: 3.1-3.4_
 
 - [ ] 6. Implement webRequest detection rules
-  - [ ] 6.1 Create webRequest rules in src/rules/web-request-rules.ts
+  - [~] 6.1 Create webRequest rules in src/rules/web-request-rules.ts
     - Write detectWebRequestBlocking rule that walks AST with acorn-walk
     - Detect CallExpression nodes matching chrome.webRequest.<event>.addListener pattern
     - Check for events: onBeforeRequest, onBeforeSendHeaders, onHeadersReceived, onAuthRequired
@@ -101,7 +101,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - _Requirements: 4.1-4.15_
 
 - [ ] 7. Implement deprecated API detection rules
-  - [ ] 7.1 Create deprecated API rules in src/rules/deprecated-api-rules.ts
+  - [~] 7.1 Create deprecated API rules in src/rules/deprecated-api-rules.ts
     - Write detectDeprecatedExtensionAPI rule that walks AST
     - Detect CallExpression and MemberExpression nodes matching chrome.extension.<method> pattern
     - Check for methods: getBackgroundPage, getURL, sendMessage, onMessage, sendRequest, onRequest
@@ -117,7 +117,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - _Requirements: 5.1-5.13_
 
 - [ ] 8. Implement service worker incompatibility rules
-  - [ ] 8.1 Create service worker rules in src/rules/service-worker-rules.ts
+  - [~] 8.1 Create service worker rules in src/rules/service-worker-rules.ts
     - Write detectWindowUsage rule (checks for window identifier references)
     - Write detectDocumentUsage rule (checks for document identifier references)
     - Write detectLocalStorage rule (checks for localStorage references)
@@ -130,7 +130,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - _Requirements: 6.1-6.7_
 
 - [ ] 9. Implement migration recipe loader
-  - [ ] 9.1 Create migration recipes module in src/rules/migration-recipes.ts
+  - [~] 9.1 Create migration recipes module in src/rules/migration-recipes.ts
     - Write loadMigrationRules function to read .kiro/steering/mv3-rules.md
     - Parse markdown to extract rule sections with MV2/MV3 snippets and Source URLs
     - Build map of section name → MigrationRule { mv2, mv3, source }
@@ -142,7 +142,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - _Requirements: 11.1-11.4_
 
 - [ ] 10. Implement rule registry and engine
-  - [ ] 10.1 Create rule registry in src/rules/registry.ts
+  - [~] 10.1 Create rule registry in src/rules/registry.ts
     - Define RULE_REGISTRY Map containing all rule definitions
     - Each entry maps rule ID → RuleDefinition { id, severity, detector, scope }
     - Include all manifest rules and script rules from previous tasks
@@ -150,7 +150,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - Write unit tests for registry structure validation
     - _Requirements: 7.5-7.6_
 
-  - [ ] 10.2 Create rule engine in src/pipeline/rule-engine.ts
+  - [~] 10.2 Create rule engine in src/pipeline/rule-engine.ts
     - Write applyManifestRules function that runs all scope='manifest' rules against context
     - Write applyScriptRules function that runs all scope='script' rules against AST and file path
     - Orchestrate rule execution: iterate over registry, invoke detectors
@@ -159,7 +159,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - _Requirements: 4.1-6.7 (orchestration)_
 
 - [ ] 11. Implement report generator pipeline stage
-  - [ ] 11.1 Create report generator in src/pipeline/report-generator.ts
+  - [~] 11.1 Create report generator in src/pipeline/report-generator.ts
     - Write generateReport function that takes RuleContext and produces AutopsyReport
     - Calculate summary counts: total, fatal, wound, scar
     - Sort findings by file path, then by line number
@@ -172,7 +172,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - _Requirements: 7.1-7.12_
 
 - [ ] 12. Implement main analyzer function
-  - [ ] 12.1 Create library entry point in src/index.ts
+  - [~] 12.1 Create library entry point in src/index.ts
     - Write analyzeExtension function that accepts extensionRoot path string
     - Orchestrate pipeline stages: parseManifest → discoverScripts → parseScript (for each) → applyRules → generateReport
     - Initialize RuleContext with extensionRoot, manifestData, empty findings array
@@ -185,7 +185,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - _Requirements: 9.1-9.4_
 
 - [ ] 13. Implement CLI
-  - [ ] 13.1 Create CLI entry point in src/cli.ts
+  - [~] 13.1 Create CLI entry point in src/cli.ts
     - Write parseArgs function for argument parsing (no external CLI framework)
     - Accept positional argument for extension directory path
     - Accept --json flag (default behavior)
@@ -202,7 +202,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - _Requirements: 8.1-8.9_
 
 - [ ] 14. Implement specimen-based acceptance tests
-  - [ ] 14.1 Create PixelBlock specimen tests in src/__tests__/specimens/pixelblock.test.ts
+  - [~] 14.1 Create PixelBlock specimen tests in src/__tests__/specimens/pixelblock.test.ts
     - Test analyzeExtension against specimens/PixelBlock
     - Assert MANIFEST_VERSION finding present
     - Assert BACKGROUND_SCRIPTS finding present
@@ -216,7 +216,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - Assert DEPRECATED_EXTENSION_API finding in cs.js for getURL with 5 occurrences
     - _Requirements: 10.1-10.11_
 
-  - [ ] 14.2 Create fake-request-header specimen tests in src/__tests__/specimens/fake-request-header.test.ts
+  - [~] 14.2 Create fake-request-header specimen tests in src/__tests__/specimens/fake-request-header.test.ts
     - Test analyzeExtension against specimens/fake-request-header
     - Assert MANIFEST_VERSION finding present
     - Assert BACKGROUND_SCRIPTS finding present with scripts datastore.js, policy.js, events.js
@@ -230,14 +230,14 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - _Requirements: 10.12-10.21_
 
 - [ ] 15. Implement property-based tests
-  - [ ] 15.1 Create fast-check arbitraries in src/__tests__/properties/arbitraries.ts
+  - [~] 15.1 Create fast-check arbitraries in src/__tests__/properties/arbitraries.ts
     - Write arbitraryExtension generator for random extension configurations
     - Generate random manifest structures with valid and invalid fields
     - Generate random JavaScript code snippets with Chrome API calls
     - Write createTempExtension helper to materialize extension on filesystem
     - _Requirements: Testing infrastructure_
 
-  - [ ] 15.2 Create determinism property test in src/__tests__/properties/determinism.test.ts
+  - [~] 15.2 Create determinism property test in src/__tests__/properties/determinism.test.ts
     - Write Property 1 test: analysis is deterministic
     - Generate random extensions with fast-check
     - Run analyzeExtension 3 times on same extension
@@ -245,7 +245,7 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - Run 100 iterations
     - _Requirements: Property 1_
 
-  - [ ] 15.3 Create manifest detection property tests in src/__tests__/properties/manifest-detection.test.ts
+  - [~] 15.3 Create manifest detection property tests in src/__tests__/properties/manifest-detection.test.ts
     - Write Property 2 test: manifest version 2 always detected
     - Write Property 3 test: background script configuration always detected
     - Write Property 4 test: webRequestBlocking permission always detected
@@ -254,14 +254,14 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - Run 100 iterations per property
     - _Requirements: Properties 2-5_
 
-  - [ ] 15.4 Create script discovery property tests in src/__tests__/properties/script-discovery.test.ts
+  - [~] 15.4 Create script discovery property tests in src/__tests__/properties/script-discovery.test.ts
     - Write Property 6 test: all background.scripts discovered
     - Write Property 7 test: all HTML script sources extracted
     - Write Property 8 test: missing scripts generate findings
     - Run 100 iterations per property
     - _Requirements: Properties 6-8_
 
-  - [ ] 15.5 Create report structure property tests in src/__tests__/properties/report-structure.test.ts
+  - [~] 15.5 Create report structure property tests in src/__tests__/properties/report-structure.test.ts
     - Write Property 14 test: report always has required fields
     - Write Property 15 test: all findings reference valid file locations
     - Write Property 16 test: snippets match source code
@@ -271,14 +271,14 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - _Requirements: Properties 14-18_
 
 - [ ] 16. Final integration and documentation
-  - [ ] 16.1 Add package scripts and documentation
+  - [~] 16.1 Add package scripts and documentation
     - Add npm scripts: test, test:watch, test:coverage, build, lint
     - Create README.md with installation instructions, usage examples, API documentation
     - Add JSDoc comments to all exported functions
     - Create examples directory with sample usage scripts
     - _Requirements: 9.1-9.4 (documentation)_
 
-  - [ ] 16.2 Run full test suite and verify coverage
+  - [~] 16.2 Run full test suite and verify coverage
     - Execute npm test to run all unit, integration, specimen, and property tests
     - Verify statement coverage ≥ 90%
     - Verify branch coverage ≥ 85%

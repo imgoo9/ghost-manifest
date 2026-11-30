@@ -1,0 +1,39 @@
+{
+  "name": "@ghost-manifest/autopsy",
+  "version": "0.1.0",
+  "description": "Static analyzer for Manifest V2 extensions - detects incompatibilities and produces cause-of-death reports",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "ghost-autopsy": "./dist/cli.js"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "build": "tsc",
+    "lint": "eslint src/ --ext .ts",
+    "lint:fix": "eslint src/ --ext .ts --fix"
+  },
+  "keywords": [
+    "chrome-extension",
+    "mv2",
+    "mv3",
+    "migration",
+    "static-analysis"
+  ],
+  "author": "Ghost Manifest Team",
+  "license": "MIT",
+  "dependencies": {
+    "acorn": "^8.19.0",
+    "acorn-walk": "^8.3.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^9.29.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
