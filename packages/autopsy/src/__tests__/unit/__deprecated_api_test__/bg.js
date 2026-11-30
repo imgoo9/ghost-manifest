@@ -1,0 +1,3 @@
+
+      chrome.pageAction.show(tabId);
+    
