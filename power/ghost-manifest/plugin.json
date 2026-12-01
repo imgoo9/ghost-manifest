@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ghost-manifest",
+  "version": "0.1.0",
+  "description": "Migrate Manifest V2 extensions to Manifest V3 with autopsy, resurrection, and behavioral proof via séance",
+  "author": {
+    "name": "Ghost Manifest"
+  },
+  "keywords": [
+    "manifest v2",
+    "mv2",
+    "mv3",
+    "chrome extension",
+    "webRequest",
+    "declarativeNetRequest",
+    "resurrect",
+    "extension migration"
+  ],
+  "license": "MIT"
+}

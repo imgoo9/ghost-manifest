@@ -1,0 +1,150 @@
+{
+  "manifest_version": 2,
+  "issues": [
+    {
+      "rule": "LOCAL_STORAGE",
+      "description": "localStorage is not available in MV3 service workers.",
+      "files": [
+        {
+          "file": "datastore.js",
+          "line": 5,
+          "code": " 3:   \"use strict\";\n 4: (empty line)\n 5:   var storage = localStorage;\n 6:   var key = \"fakes.json\";\n 7: (empty line)"
+        }
+      ]
+    },
+    {
+      "rule": "DEPRECATED_EXTENSION_API",
+      "description": "chrome.extension.sendMessage is deprecated in MV3. Use chrome.runtime instead.",
+      "files": [
+        {
+          "file": "datastore.js",
+          "line": 13,
+          "code": "11:     });\n12:     storage.setItem(key, JSON.stringify(policies));\n13:     chrome.extension.sendMessage(\"DataUpdated\");\n14:   };\n15: (empty line)"
+        }
+      ],
+      "metadata": {
+        "apiName": "sendMessage",
+        "occurrences": 1
+      }
+    },
+    {
+      "rule": "WEB_REQUEST_BLOCKING_LISTENER",
+      "description": "Blocking webRequest listener on onBeforeSendHeaders requires declarativeNetRequest in MV3.",
+      "files": [
+        {
+          "file": "events.js",
+          "line": 44,
+          "code": "42:   rePatterns = data.map(function(policy){ return new RegExp(policy.pattern.replace(/\\*/g, \".*\")); });\n43: (empty line)\n44:   chrome.webRequest.onBeforeSendHeaders.addListener(\n45:     beforeEventCallback,\n46:     {"
+        }
+      ],
+      "metadata": {
+        "eventName": "onBeforeSendHeaders",
+        "urlPatterns": [],
+        "resourceTypes": [],
+        "extraInfoSpec": [
+          "blocking",
+          "requestHeaders"
+        ],
+        "returnBehaviors": [
+          "modifyHeaders"
+        ],
+        "conditions": [],
+        "classification": "dynamic header rewrite"
+      }
+    },
+    {
+      "rule": "DEPRECATED_EXTENSION_API",
+      "description": "chrome.extension.onMessage is deprecated in MV3. Use chrome.runtime instead.",
+      "files": [
+        {
+          "file": "events.js",
+          "line": 54,
+          "code": "52: (empty line)\n53: (empty line)\n54: chrome.extension.onMessage.addListener(\n55:   function(message){\n56:     if(message === \"DataUpdated\") {"
+        }
+      ],
+      "metadata": {
+        "apiName": "onMessage",
+        "occurrences": 1
+      }
+    },
+    {
+      "rule": "MANIFEST_VERSION",
+      "description": "This extension uses Manifest V2, which was disabled in Chrome 2025 and removed from the Web Store in August 2026.",
+      "files": [
+        {
+          "file": "manifest.json",
+          "line": 1,
+          "code": "  \"manifest_version\": 2,"
+        }
+      ]
+    },
+    {
+      "rule": "BACKGROUND_SCRIPTS",
+      "description": "This extension uses background scripts: datastore.js, policy.js, events.js. MV3 requires service workers instead.",
+      "files": [
+        {
+          "file": "manifest.json",
+          "line": 1,
+          "code": "  \"background\": {\n    \"scripts\": [\"datastore.js\",\"policy.js\",\"events.js\"]"
+        }
+      ]
+    },
+    {
+      "rule": "WEB_REQUEST_BLOCKING",
+      "description": "webRequestBlocking permission is required for blocking webRequest listeners. In MV3, use declarativeNetRequest instead.",
+      "files": [
+        {
+          "file": "manifest.json",
+          "line": 1,
+          "code": "  \"permissions\": [\"webRequestBlocking\"]"
+        }
+      ]
+    },
+    {
+      "rule": "CSP_STRING_FORMAT",
+      "description": "MV2 allows string CSP. MV3 requires an object with extension_pages and/or sandbox properties.",
+      "files": [
+        {
+          "file": "manifest.json",
+          "line": 1,
+          "code": "  \"content_security_policy\": \"script-src 'self' 'unsafe-eval'; object-src 'self'\""
+        }
+      ]
+    },
+    {
+      "rule": "CSP_UNSAFE_EVAL",
+      "description": "unsafe-eval is not allowed in MV3 extension pages CSP.",
+      "files": [
+        {
+          "file": "manifest.json",
+          "line": 1,
+          "code": "  \"content_security_policy\": \"script-src 'self' 'unsafe-eval'; object-src 'self'\""
+        }
+      ]
+    },
+    {
+      "rule": "WEB_REQUEST_BLOCKING_LISTENER",
+      "description": "Blocking webRequest listener on onBeforeSendHeaders requires declarativeNetRequest in MV3.",
+      "files": [
+        {
+          "file": "policy.js",
+          "line": 15,
+          "code": "13:     try {\n14:       var dummy = function(){};\n15:       chrome.webRequest.onBeforeSendHeaders.addListener(\n16:         dummy,\n17:         { urls: [policy.pattern] },"
+        }
+      ],
+      "metadata": {
+        "eventName": "onBeforeSendHeaders",
+        "urlPatterns": [
+          null
+        ],
+        "resourceTypes": [],
+        "extraInfoSpec": [
+          "blocking",
+          "requestHeaders"
+        ],
+        "returnBehaviors": [],
+        "conditions": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Fake Request Header",
+  "version": "1.0.1",
+  "permissions": [
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ruleset_1",
+        "path": "rules.json",
+        "enabled": true
+      }
+    ]
+  },
+  "background": {
+    "type": "module",
+    "service_workers": [
+      "datastore.js",
+      "policy.js",
+      "events.js"
+    ]
+  }
+}

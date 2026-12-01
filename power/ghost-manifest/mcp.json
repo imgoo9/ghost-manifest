@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "ghost-manifest": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "tsx", "packages/mcp-server/src/server.ts"]
+    }
+  }
+}
