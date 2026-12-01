@@ -18,3 +18,12 @@ show screenshots captured by puppeteer from each browser plus the live proxy hit
 
 Honesty checks before recording: no claim of "fully automatic"; the second specimen is PARTIAL; the Firefox shim is
 mentioned in the README and visible in the report.
+
+## What was actually produced (2026-12-01)
+- `ghost-manifest-demo.mp4`: 1:58, 1920×1080, 30 fps, H.264 + AAC, captions burned in; separate `.srt` for YouTube.
+- Voice-over: synthetic voice (Piper TTS, `en_US-ryan-high`), generated locally from the lines above (slightly shortened).
+- No live screen recording. Every frame carries a corner label saying what it is: `SLIDE`, `REAL UI · headless Chrome
+  screenshot`, `REAL RUN · headless browser screenshots (probe images enlarged for video)`, `REPO FILES`, or
+  `KIRO CLI TRANSCRIPT`.
+- The browser frames come from a real run (Firefox 161 + original MV2, Chrome 156 + MV3 ports) on the same hosts and
+  URLs as the séance scenario; only the two probe images were swapped for large labelled PNGs so they are visible.
