@@ -2,6 +2,8 @@
 
 import process from 'process';
 import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 // Read hook JSON from stdin
 let hookData;
@@ -32,7 +34,7 @@ if (!targetPath) {
 }
 
 // Normalize path and check if under specimens/
-const specimensDir = './specimens/';
+const specimensDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'specimens') + '/';
 const normalizedTarget = targetPath.startsWith('/') ? targetPath : process.cwd() + '/' + targetPath;
 
 if (normalizedTarget.startsWith(specimensDir)) {

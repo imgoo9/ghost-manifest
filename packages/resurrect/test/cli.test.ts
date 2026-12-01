@@ -3,9 +3,11 @@ import { readFileSync, existsSync, readdirSync, writeFileSync, mkdirSync } from 
 import { join, resolve } from 'path';
 import { execSync } from 'child_process';
 
+const REPO_ROOT = resolve(__dirname, '..', '..', '..');
+
 describe('resurrect CLI', () => {
   const tempDir = '/tmp/kiroween-test';
-  const specimenDir = './specimens/PixelBlock';
+  const specimenDir = join(REPO_ROOT, 'specimens/PixelBlock');
   const outputDir = join(tempDir, 'PixelBlock-resurrected');
 
   beforeEach(() => {
@@ -19,10 +21,10 @@ describe('resurrect CLI', () => {
 
   it('should copy specimen and create MV3 files', () => {
     // Run the resurrect command
-    const cliPath = resolve('./packages/resurrect/src/cli.ts');
+    const cliPath = join(REPO_ROOT, 'packages/resurrect/src/cli.ts');
     execSync(`npx tsx ${cliPath} "${specimenDir}" --out "${outputDir}"`, {
       stdio: 'inherit',
-      cwd: './'
+      cwd: REPO_ROOT
     });
 
     // Check that output directory was created
@@ -50,10 +52,10 @@ describe('resurrect CLI', () => {
   });
 
   it('should convert webRequest to declarativeNetRequestWithHostAccess', () => {
-    const cliPath = resolve('./packages/resurrect/src/cli.ts');
+    const cliPath = join(REPO_ROOT, 'packages/resurrect/src/cli.ts');
     execSync(`npx tsx ${cliPath} "${specimenDir}" --out "${outputDir}"`, {
       stdio: 'inherit',
-      cwd: './'
+      cwd: REPO_ROOT
     });
 
     const manifest = JSON.parse(readFileSync(join(outputDir, 'manifest.json'), 'utf8'));
@@ -67,10 +69,10 @@ describe('resurrect CLI', () => {
 
   it('should convert webRequestBlocking to declarativeNetRequest with rules from real autopsy', () => {
     // Run the resurrect command - this will run autopsy on the original specimen
-    const cliPath = resolve('./packages/resurrect/src/cli.ts');
+    const cliPath = join(REPO_ROOT, 'packages/resurrect/src/cli.ts');
     execSync(`npx tsx ${cliPath} "${specimenDir}" --out "${outputDir}"`, {
       stdio: 'inherit',
-      cwd: './'
+      cwd: REPO_ROOT
     });
 
     // Check rules.json - real specimen now has 2 rules:
@@ -102,11 +104,11 @@ describe('resurrect CLI', () => {
 
   it('should handle missing specimen directory', () => {
     const invalidSpecimen = '/nonexistent/specimen';
-    const cliPath = resolve('./packages/resurrect/src/cli.ts');
+    const cliPath = join(REPO_ROOT, 'packages/resurrect/src/cli.ts');
     
     expect(() => {
       execSync(`npx tsx ${cliPath} "${invalidSpecimen}" --out "${outputDir}"`, {
-        cwd: './'
+        cwd: REPO_ROOT
       });
     }).toThrow();
   });
@@ -118,10 +120,10 @@ describe('resurrect CLI', () => {
     writeFileSync(join(outputDir, 'autopsy.json'), JSON.stringify({ manifest_version: 2, issues: [] }, null, 2) + '\n');
 
     // Run the resurrect command
-    const cliPath = resolve('./packages/resurrect/src/cli.ts');
+    const cliPath = join(REPO_ROOT, 'packages/resurrect/src/cli.ts');
     execSync(`npx tsx ${cliPath} "${specimenDir}" --out "${outputDir}"`, {
       stdio: 'inherit',
-      cwd: './'
+      cwd: REPO_ROOT
     });
 
     // Verify autopsy.json was regenerated with actual findings from original specimen

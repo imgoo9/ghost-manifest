@@ -1,7 +1,8 @@
+import path from 'node:path';
 import { describe, test, expect } from 'vitest';
 import { analyzeExtension } from '../../index';
 
-const PIXELBLOCK_PATH = './specimens/PixelBlock';
+const PIXELBLOCK_PATH = path.resolve(__dirname, '../../../../../specimens/PixelBlock');
 
 describe('PixelBlock specimen', () => {
   test('should detect MANIFEST_VERSION', async () => {

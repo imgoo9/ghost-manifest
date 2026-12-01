@@ -2,7 +2,7 @@ import { describe, test, expect } from 'vitest';
 import * as fs from 'fs';
 import path from 'path';
 
-const PIXELBLOCK_PATH = './specimens/PixelBlock';
+const PIXELBLOCK_PATH = path.resolve(__dirname, '../../../../../specimens/PixelBlock');
 
 describe('debug', () => {
   test('PixelBlock listener metadata', async () => {

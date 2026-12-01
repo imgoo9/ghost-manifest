@@ -8,8 +8,8 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// The graveyard is at ./apps/graveyard
-// So workspace root is two levels up: ./
+// This script lives in apps/graveyard/scripts/
+// so the repo root is three levels up
 const rootDir = resolve(__dirname, '..', '..', '..');
 
 const specimensDir = join(rootDir, 'specimens');

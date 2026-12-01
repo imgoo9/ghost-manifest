@@ -1,7 +1,8 @@
+import path from 'node:path';
 import { describe, test, expect } from 'vitest';
 import { analyzeExtension } from '../../index';
 
-const FAKE_REQUEST_HEADER_PATH = './specimens/fake-request-header';
+const FAKE_REQUEST_HEADER_PATH = path.resolve(__dirname, '../../../../../specimens/fake-request-header');
 
 describe('fake-request-header specimen', () => {
   test('should detect MANIFEST_VERSION', async () => {
