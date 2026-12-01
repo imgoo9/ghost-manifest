@@ -72,8 +72,8 @@ function copyDirectory(src: string, dest: string, excludeJs: boolean = false): v
   }
 }
 
-function convertManifestV2toV3(mv2Manifest: ManifestV2, rulesFile: string): { manifest: ManifestV3, needsAgent: NeedsAgentItem[] } {
-  const result = convertManifest(mv2Manifest, rulesFile);
+function convertManifestV2toV3(mv2Manifest: any, rulesFile: string): { manifest: any, needsAgent: NeedsAgentItem[] } {
+  const result = convertManifest(mv2Manifest as any, rulesFile);
   return { manifest: result.manifest, needsAgent: result.needsAgent };
 }
 
@@ -144,13 +144,12 @@ async function main() {
     }
   }
 
-  // Renumber rules starting from 1
+  // Always write rules.json (an empty array is a valid static ruleset and
+  // overwrites stale rules from earlier runs). Renumber rules starting from 1.
   const renumberedRules = allRules.map((rule, index) => ({
     ...rule,
     id: index + 1
   }));
-
-  // Write rules.json as plain JSON array
   writeJsonFile(join(outputSpecimenDir, 'rules.json'), renumberedRules);
 
   // Convert manifest using dnr-converter

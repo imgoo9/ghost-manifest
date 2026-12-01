@@ -376,4 +376,29 @@ describe('fast-check properties', () => {
       }
     }
   });
+
+  it('convertListener never returns a rule with an empty condition', () => {
+    const result = fc.property(fc.array(fc.string()), (urlPatterns) => {
+      const meta: ListenerMetadata = {
+        eventName: 'onBeforeRequest',
+        urlPatterns: urlPatterns,
+        resourceTypes: ['image'],
+        extraInfoSpec: ['blocking'],
+        returnBehaviors: ['cancel'],
+        conditions: []
+      };
+      
+      const conversion = convertListener(meta);
+      return conversion.rules.every(rule => {
+        const cond = rule.condition;
+        // Condition should not be empty object
+        if (Object.keys(cond).length === 0) return false;
+        // urlFilter should not be undefined or null
+        if (cond.urlFilter === undefined || cond.urlFilter === null) return false;
+        return true;
+      });
+    });
+    
+    fc.assert(result, { numRuns: 100 });
+  });
 });

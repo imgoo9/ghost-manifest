@@ -253,15 +253,37 @@ export function convertListener(meta: ListenerMetadata): ConversionResult {
   const needsAgent: NeedsAgentItem[] = [];
   
   // Check for modifyHeaders behavior
-  const hasModifyHeaders = meta.returnBehaviors.includes('modifyHeaders') ||
-    meta.returnBehaviors.some(b => b === 'modifyHeaders' && meta.conditions.some(c => c.kind === 'headerContains'));
+  const hasModifyHeaders = meta.returnBehaviors.includes('modifyHeaders');
   
+  // If modifyHeaders, check if it's dynamic header rewrite (runtime-computed values)
   if (hasModifyHeaders) {
-    const hasDynamicClassification = meta.conditions.some(c => 
+    // Check for conditions that indicate static, rule-based header modification
+    const hasStaticHeaderConditions = meta.conditions.some(c => 
       c.kind === 'headerContains' && (c.header === 'referer' || c.header === 'authorization' || c.header === 'cookie')
     );
     
-    if (hasDynamicClassification) {
+    // Check if there are any structural conditions at all
+    const hasStructuralConditions = meta.conditions.length > 0 && 
+      (meta.conditions.some(c => c.kind === 'resourceType' || c.kind === 'urlNotContains' || c.kind === 'headerContains'));
+    
+    if (!hasStaticHeaderConditions && !hasStructuralConditions) {
+      // Runtime header rewrite: no static conditions, modifyHeaders at runtime
+      needsAgent.push({
+        reason: 'runtime header rewrite -> chrome.declarativeNetRequest.updateDynamicRules with modifyHeaders',
+        explanation: 'Rules for modifying request/response headers computed at runtime must be created using chrome.declarativeNetRequest.updateDynamicRules',
+        example: `chrome.declarativeNetRequest.updateDynamicRules({
+  addRules: [{
+    id: 1,
+    priority: 1,
+    action: { type: 'modifyHeaders', requestHeaders: [...] },
+    condition: { resourceTypes: ['xmlhttp_request'], initiatorDomains: ['example.com'] }
+  }]
+});`
+      });
+      return { rules: [], needsAgent };
+    }
+    
+    if (hasStaticHeaderConditions) {
       needsAgent.push({
         reason: 'modifyHeaders with dynamic header rewrite',
         explanation: 'Rules for modifying request/response headers must be created at runtime using chrome.declarativeNetRequest.updateDynamicRules',
@@ -283,6 +305,24 @@ export function convertListener(meta: ListenerMetadata): ConversionResult {
   
   for (let i = 0; i < meta.urlPatterns.length; i++) {
     const urlPattern = meta.urlPatterns[i];
+    
+    // Skip undefined/null urlPatterns - they can't be converted to static rules
+    if (urlPattern == null || urlPattern === undefined) {
+      needsAgent.push({
+        reason: 'runtime URL pattern -> needs dynamic rule creation',
+        explanation: 'URL patterns are computed at runtime and cannot be converted to static DNR rules',
+        example: `chrome.declarativeNetRequest.updateDynamicRules({
+  addRules: [{
+    id: 1,
+    priority: 1,
+    action: { type: 'allow' },
+    condition: { urlFilter: computedPattern }
+  }]
+});`
+      });
+      continue;
+    }
+    
     const patternInfo = convertMatchPattern(urlPattern);
     
     const conditions: DNRCondition = {};

@@ -1,6 +1,8 @@
 {
   "required": true,
   "reasons": [
-    "multiple background scripts"
+    "multiple background scripts",
+    "runtime header rewrite -> chrome.declarativeNetRequest.updateDynamicRules with modifyHeaders",
+    "runtime URL pattern -> needs dynamic rule creation"
   ]
 }
