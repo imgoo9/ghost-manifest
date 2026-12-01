@@ -1,0 +1,28 @@
+{
+  "scenario": "pixelblock",
+  "probes": [
+    {
+      "name": "tracker pixel",
+      "url": "https://lh3.googleusercontent.com/proxy/track1.gif",
+      "expected": "blocked",
+      "mv2": "blocked",
+      "mv3": "blocked",
+      "match": true,
+      "asExpected": true
+    },
+    {
+      "name": "whitelisted image",
+      "url": "https://lh3.googleusercontent.com/proxy/safe-img-pbza.gif",
+      "expected": "loaded",
+      "mv2": "loaded",
+      "mv3": "blocked",
+      "match": false,
+      "asExpected": false
+    }
+  ],
+  "verdict": "MISMATCH",
+  "shims": [
+    "firefox-pixelblock-host-permission"
+  ],
+  "oracle": "live"
+}

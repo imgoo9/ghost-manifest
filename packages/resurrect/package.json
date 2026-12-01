@@ -17,7 +17,7 @@
     "typescript": "^5.8.3"
   },
   "dependencies": {
-    "autopsy": "workspace:../autopsy",
-    "dnr-converter": "workspace:../dnr-converter"
+    "autopsy": "*",
+    "dnr-converter": "*"
   }
 }
