@@ -33,7 +33,7 @@ export interface FindingMetadata {
   resourceTypes?: string[];        // e.g. ["image", "xmlhttprequest"]
   extraInfoSpec?: string[];        // e.g. ["blocking", "requestHeaders"]
   returnBehaviors?: string[];      // e.g. ["cancel", "modifyHeaders"]
-  conditions?: Array<string | {kind: string; value?: string; header?: string}>;  // e.g. ["conditional", {kind:'resourceType', value:'image'}]
+  conditions?: Array<{kind: string; value?: string; header?: string}>;  // e.g. [{kind:'resourceType', value:'image'}, {kind:'urlNotContains', value:'safe-img-pbza'}]
   classification?: string;         // e.g. "dynamic header rewrite"
   
   // For DEPRECATED_EXTENSION_API

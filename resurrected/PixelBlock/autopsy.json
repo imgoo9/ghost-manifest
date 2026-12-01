@@ -28,6 +28,15 @@
           {
             "kind": "resourceType",
             "value": "image"
+          },
+          {
+            "kind": "urlNotContains",
+            "value": "safe-img-pbza"
+          },
+          {
+            "kind": "headerContains",
+            "header": "referer",
+            "value": "//mail.google.com/"
           }
         ]
       }

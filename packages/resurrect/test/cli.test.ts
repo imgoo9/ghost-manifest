@@ -73,16 +73,24 @@ describe('resurrect CLI', () => {
       cwd: './'
     });
 
-    // Check rules.json - real specimen only has 1 rule (no urlNotContains condition)
+    // Check rules.json - real specimen now has 2 rules:
+    // - Allow rule for safe-img-pbza (higher priority)
+    // - Block rule for the proxy URL with referer domain match
     const rules = JSON.parse(readFileSync(join(outputDir, 'rules.json'), 'utf8'));
     expect(Array.isArray(rules)).toBe(true);
-    expect(rules.length).toBe(1);
+    expect(rules.length).toBe(2);
 
-    // Rule 1: block ||googleusercontent.com/proxy/ with image resourceType
-    const blockRule = rules[0];
+    // Rule 1: allow with urlFilter for safe-img-pbza (higher priority due to urlNotContains)
+    const allowRule = rules[0];
+    expect(allowRule.action.type).toBe('allow');
+    expect(allowRule.condition.urlFilter).toContain('safe-img-pbza');
+
+    // Rule 2: block ||googleusercontent.com/proxy/ with image resourceType and referer domain
+    const blockRule = rules[1];
     expect(blockRule.action.type).toBe('block');
     expect(blockRule.condition.resourceTypes).toContain('image');
     expect(blockRule.condition.urlFilter).toBe('||googleusercontent.com/proxy/');
+    expect(blockRule.condition.initiatorDomains).toContain('mail.google.com');
 
     // Check manifest has declarative_net_request.rule_resources
     const manifest = JSON.parse(readFileSync(join(outputDir, 'manifest.json'), 'utf8'));
@@ -124,7 +132,7 @@ describe('resurrect CLI', () => {
     // Verify rules.json has rules from real specimen (1 rule, no urlNotContains)
     const rules = JSON.parse(readFileSync(join(outputDir, 'rules.json'), 'utf8'));
     expect(Array.isArray(rules)).toBe(true);
-    expect(rules.length).toBe(1);
-    expect(rules[0].action.type).toBe('block');
+    expect(rules.length).toBe(2);
+    expect(rules.map((r: any) => r.action.type)).toEqual(['allow', 'block']);
   });
 });

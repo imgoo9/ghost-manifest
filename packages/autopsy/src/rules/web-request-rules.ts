@@ -128,12 +128,15 @@ export function detectWebRequestBlocking(
               }
             }
             
-            // Pattern: !safe (unary not on identifier)
-            // Skip - we'll resolve variable assignments separately if needed
+            // Pattern: !safe (unary not on identifier) - negated variable reference
+            if (stmt.test.type === 'UnaryExpression' && stmt.test.operator === '!' && stmt.test.argument?.type === 'Identifier') {
+              // Track the negated identifier - we'll resolve it later
+              extractedConditions.push({ kind: 'negatedIdentifier', value: stmt.test.argument.name });
+            }
             
             // Pattern: from_gmail (identifier directly)
             if (stmt.test.type === 'Identifier') {
-              // This is a variable reference; we'll track it and try to resolve it later
+              extractedConditions.push({ kind: 'identifier', value: stmt.test.name });
             }
             
             // Pattern: && or || combinations
@@ -184,26 +187,53 @@ export function detectWebRequestBlocking(
                   if (innerStmt.type === 'IfStatement') {
                     // Check if it's checking headers[i].name
                     const test = innerStmt.test;
-                    if (test?.type === 'BinaryExpression' && test.left?.type === 'MemberExpression') {
-                      const leftChain = resolveMemberChain(test.left);
-                      if (leftChain && leftChain.join('.').includes('headers') && leftChain[leftChain.length - 1] === 'name') {
-                        if (test.right?.type === 'Literal' && typeof test.right.value === 'string') {
-                          const headerName = test.right.value.toLowerCase();
-                          // Now look for the inner if checking headers[i].value.indexOf
-                          if (innerStmt.consequent?.type === 'BlockStatement') {
-                            for (const innerInnerStmt of innerStmt.consequent.body) {
-                              if (innerInnerStmt.type === 'IfStatement') {
-                                const innerTest = innerInnerStmt.test;
-                                if (innerTest?.type === 'BinaryExpression' && innerTest.left?.type === 'CallExpression') {
-                                  const call = innerTest.left;
-                                  if (call.callee?.type === 'MemberExpression') {
-                                    const calleeChain = resolveMemberChain(call.callee);
-                                    if (calleeChain && calleeChain.join('.').includes('headers') && calleeChain[calleeChain.length - 1] === 'value' && calleeChain[calleeChain.length - 2] === 'indexOf') {
-                                      if (call.arguments.length >= 1 && call.arguments[0]?.type === 'Literal' && typeof call.arguments[0].value === 'string') {
-                                        return { header: headerName, value: call.arguments[0].value };
-                                      }
-                                    }
-                                  }
+                    
+                    // Extract header name from the test.left (could be MemberExpression or CallExpression)
+                    let headerName: string | null = null;
+                    let leftChain: string[] = [];
+                    
+                    if (test?.type === 'BinaryExpression' && test.left) {
+                      if (test.left.type === 'MemberExpression') {
+                        leftChain = resolveMemberChain(test.left) || [];
+                      } else if (test.left.type === 'CallExpression') {
+                        // For headers[i].name.toLowerCase() == 'referer'
+                        // The callee is a MemberExpression (headers[i].name)
+                        const callee = test.left.callee;
+                        if (callee?.type === 'MemberExpression') {
+                          leftChain = resolveMemberChain(callee) || [];
+                        }
+                      }
+                      
+                      // The element before 'toLowerCase' should be 'name'
+                      const toLowerIndex = leftChain.findIndex((part: string) => part === 'toLowerCase');
+                      if (toLowerIndex !== undefined && toLowerIndex > 0) {
+                        const nameElement = leftChain[toLowerIndex - 1];
+                        if (nameElement === 'name' && test.right?.type === 'Literal' && typeof test.right.value === 'string') {
+                          headerName = test.right.value.toLowerCase();
+                        }
+                      } else if (leftChain[leftChain.length - 1] === 'name' && test.right?.type === 'Literal' && typeof test.right.value === 'string') {
+                        // Direct check: headers[i].name == 'referer'
+                        headerName = test.right.value.toLowerCase();
+                      }
+                    }
+                    
+                    // Now look for the inner if checking headers[i].value.indexOf
+                    if (headerName && innerStmt.consequent?.type === 'BlockStatement') {
+                      for (const innerInnerStmt of innerStmt.consequent.body) {
+                        if (innerInnerStmt.type === 'IfStatement') {
+                          const innerTest = innerInnerStmt.test;
+                          if (innerTest?.type === 'BinaryExpression' && innerTest.left?.type === 'CallExpression') {
+                            const call = innerTest.left;
+                            if (call.callee?.type === 'MemberExpression') {
+                              const calleeChain = resolveMemberChain(call.callee);
+                              // The chain is [ 'headers', 'i', 'value', 'indexOf' ]
+                              // Check: second-to-last is 'value' AND last is 'indexOf'
+                              if (calleeChain && calleeChain.join('.').includes('headers') && 
+                                  calleeChain.length >= 2 && 
+                                  calleeChain[calleeChain.length - 2] === 'value' && 
+                                  calleeChain[calleeChain.length - 1] === 'indexOf') {
+                                if (call.arguments.length >= 1 && call.arguments[0]?.type === 'Literal' && typeof call.arguments[0].value === 'string') {
+                                  return { header: headerName, value: call.arguments[0].value };
                                 }
                               }
                             }
@@ -230,6 +260,82 @@ export function detectWebRequestBlocking(
                   }
                 }
               }
+            }
+            
+            return null;
+          };
+          
+          // Helper to resolve identifier to URL check pattern
+          const resolveIdentifierToUrlCheck = (identifierName: string, callbackBody: any): { kind: string; value: string } | null => {
+            let foundAssignment: any = null;
+            
+            // Look for var/let/const assignment: var safe = req.url.indexOf('...') > 0
+            walk.simple(callbackBody, {
+              VariableDeclarator(node: any) {
+                if (node.id?.type === 'Identifier' && node.id.name === identifierName && node.init) {
+                  foundAssignment = node.init;
+                }
+              },
+              AssignmentExpression(node: any) {
+                if (node.left?.type === 'Identifier' && node.left.name === identifierName && node.right) {
+                  foundAssignment = node.right;
+                }
+              }
+            });
+            
+            if (foundAssignment) {
+              // Check if it's a comparison: req.url.indexOf('...') > 0
+              // The assignment could be a BinaryExpression (safe = req.url.indexOf(...) > 0)
+              // Or a ConditionalExpression (safe = req.url.indexOf(...) > 0 ? true : false)
+              let checkExpr: any = foundAssignment;
+              if (foundAssignment.type === 'ConditionalExpression') {
+                checkExpr = foundAssignment.test;
+              }
+              
+              if (checkExpr.type === 'BinaryExpression') {
+                const left = checkExpr.left;
+                if (left?.type === 'CallExpression' && left.callee?.type === 'MemberExpression') {
+                  const calleeChain = resolveMemberChain(left.callee);
+                  if (calleeChain && calleeChain.join('.').includes('url') && calleeChain[calleeChain.length - 1] === 'indexOf') {
+                    if (left.arguments.length >= 1 && left.arguments[0]?.type === 'Literal' && typeof left.arguments[0].value === 'string') {
+                      // The condition is "indexOf > 0" which means the string is present
+                      // But if this identifier is negated (!safe), we want urlNotContains
+                      return { kind: 'urlContains', value: left.arguments[0].value };
+                    }
+                  }
+                }
+              }
+            }
+            
+            return null;
+          };
+          
+          // Helper to resolve identifier to header check pattern
+          const resolveIdentifierToHeaderCheck = (identifierName: string, callbackBody: any): { kind: string; header: string; value: string } | null => {
+            // We need to look for where this identifier is set to true inside a header-checking loop
+            // Pattern: for(...) { if(headers[i].name == 'referer') { if(headers[i].value.indexOf('...')) { from_gmail = true; } } }
+            
+            // Walk through the body to find assignments to this identifier
+            let foundHeaderCheck: { kind: string; header: string; value: string } | null = null;
+            
+            walk.simple(callbackBody, {
+              ForStatement(node: any) {
+                // This is a for loop over headers
+                const headerCheck = extractHeaderCheck(node);
+                if (headerCheck) {
+                  foundHeaderCheck = { kind: 'headerContains', ...headerCheck };
+                }
+              },
+              AssignmentExpression(node: any) {
+                if (node.left?.type === 'Identifier' && node.left.name === identifierName && node.right?.type === 'Literal' && node.right.value === true) {
+                  // This is where from_gmail = true is set
+                  // The for loop should be in the parent scope - we already captured it via extractHeaderCheck
+                }
+              }
+            });
+            
+            if (foundHeaderCheck) {
+              return foundHeaderCheck;
             }
             
             return null;
@@ -338,6 +444,32 @@ export function detectWebRequestBlocking(
           };
           analyzeNode(callbackBody);
           
+          // Resolve negated identifiers and header identifiers to their patterns
+          const resolvedConditions: typeof extractedConditions = [];
+          for (const cond of extractedConditions) {
+            if (cond.kind === 'negatedIdentifier' && cond.value) {
+              // Resolve negated identifier to URL check
+              const urlCheck = resolveIdentifierToUrlCheck(cond.value, callbackBody);
+              if (urlCheck) {
+                resolvedConditions.push({ kind: 'urlNotContains', value: urlCheck.value });
+              }
+            } else if (cond.kind === 'identifier' && cond.value) {
+              // Resolve identifier to header check
+              const headerCheck = resolveIdentifierToHeaderCheck(cond.value, callbackBody);
+              if (headerCheck) {
+                resolvedConditions.push(headerCheck);
+              } else {
+                // Also try URL check for identifier
+                const urlCheck = resolveIdentifierToUrlCheck(cond.value, callbackBody);
+                if (urlCheck) {
+                  resolvedConditions.push(urlCheck);
+                }
+              }
+            } else {
+              resolvedConditions.push(cond);
+            }
+          }
+          
           // Add found behaviors to metadata
           for (const b of foundReturnBehaviors) {
             if (!metadata.returnBehaviors!.includes(b)) {
@@ -346,17 +478,15 @@ export function detectWebRequestBlocking(
           }
           
           // Add structured conditions to metadata
-          if (extractedConditions.length > 0) {
-            for (const cond of extractedConditions) {
-              metadata.conditions!.push(cond);
-            }
-          } else {
-            // Fallback: detect conditions in the callback
-            if (callbackBody && callbackBody.type === 'BlockStatement') {
-              for (const stmt of callbackBody.body) {
-                if (stmt.type === 'IfStatement') {
-                  metadata.conditions!.push('conditional');
-                }
+          if (resolvedConditions.length > 0) {
+            for (const cond of resolvedConditions) {
+              const condKey = `${cond.kind}:${cond.value || ''}:${cond.header || ''}`;
+              const existingKey = metadata.conditions!.map(c => {
+                if (typeof c === 'string') return c;
+                return `${c.kind}:${c.value || ''}:${c.header || ''}`;
+              }).find(k => k === condKey);
+              if (!existingKey) {
+                metadata.conditions!.push(cond);
               }
             }
           }

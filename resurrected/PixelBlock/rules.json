@@ -1,6 +1,19 @@
 [
   {
     "id": 1,
+    "priority": 1100,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "urlFilter": "safe-img-pbza",
+      "resourceTypes": [
+        "image"
+      ]
+    }
+  },
+  {
+    "id": 2,
     "priority": 100,
     "action": {
       "type": "block"
@@ -8,6 +21,9 @@
     "condition": {
       "resourceTypes": [
         "image"
+      ],
+      "initiatorDomains": [
+        "mail.google.com"
       ],
       "urlFilter": "||googleusercontent.com/proxy/"
     }
