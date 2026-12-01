@@ -15,7 +15,7 @@ describe('service-worker-rules', () => {
     fs.mkdirSync(testDir, { recursive: true });
   });
 
-  test('should detect window usage', () => {
+  test('should detect window usage in background scripts', () => {
     fs.writeFileSync(path.join(testDir, 'bg.js'), `
       var w = window.location;
     `);
@@ -29,13 +29,33 @@ describe('service-worker-rules', () => {
     const ast = parseScript(testDir, 'bg.js', findings);
     
     if (ast) {
-      detectWindowUsage(context, ast, 'bg.js');
+      detectWindowUsage(context, ast, 'bg.js', true);
     }
 
     expect(findings.find(f => f.ruleId === 'WINDOW_USAGE')).toBeDefined();
   });
 
-  test('should detect localStorage', () => {
+  test('should NOT detect window usage in content scripts', () => {
+    fs.writeFileSync(path.join(testDir, 'content.js'), `
+      var w = window.location;
+    `);
+
+    const findings: any[] = [];
+    const context: RuleContext = {
+      extensionRoot: testDir,
+      manifestData: { manifestVersion: 2, name: 'Test', version: '1.0', permissions: [] },
+      findings
+    };
+    const ast = parseScript(testDir, 'content.js', findings);
+    
+    if (ast) {
+      detectWindowUsage(context, ast, 'content.js', false);
+    }
+
+    expect(findings.find(f => f.ruleId === 'WINDOW_USAGE')).toBeUndefined();
+  });
+
+  test('should detect localStorage in background scripts', () => {
     fs.writeFileSync(path.join(testDir, 'bg.js'), `
       localStorage.setItem('key', 'value');
     `);
@@ -49,7 +69,7 @@ describe('service-worker-rules', () => {
     const ast = parseScript(testDir, 'bg.js', findings);
     
     if (ast) {
-      detectLocalStorage(context, ast, 'bg.js');
+      detectLocalStorage(context, ast, 'bg.js', true);
     }
 
     const finding = findings.find(f => f.ruleId === 'LOCAL_STORAGE');
@@ -57,7 +77,28 @@ describe('service-worker-rules', () => {
     expect(finding?.severity).toBe('wound');
   });
 
-  test('should detect eval()', () => {
+  test('should NOT detect localStorage in content scripts', () => {
+    fs.writeFileSync(path.join(testDir, 'content.js'), `
+      localStorage.setItem('key', 'value');
+    `);
+
+    const findings: any[] = [];
+    const context: RuleContext = {
+      extensionRoot: testDir,
+      manifestData: { manifestVersion: 2, name: 'Test', version: '1.0', permissions: [] },
+      findings
+    };
+    const ast = parseScript(testDir, 'content.js', findings);
+    
+    if (ast) {
+      detectLocalStorage(context, ast, 'content.js', false);
+    }
+
+    const finding = findings.find(f => f.ruleId === 'LOCAL_STORAGE');
+    expect(finding).toBeUndefined();
+  });
+
+  test('should detect eval() in any script', () => {
     fs.writeFileSync(path.join(testDir, 'bg.js'), `
       eval('console.log(1)');
     `);
@@ -79,7 +120,7 @@ describe('service-worker-rules', () => {
     expect(finding?.severity).toBe('fatal');
   });
 
-  test('should detect new Function()', () => {
+  test('should detect new Function() in any script', () => {
     fs.writeFileSync(path.join(testDir, 'bg.js'), `
       var fn = new Function('return 42');
     `);
@@ -99,7 +140,7 @@ describe('service-worker-rules', () => {
     expect(findings.find(f => f.ruleId === 'NEW_FUNCTION_USAGE')).toBeDefined();
   });
 
-  test('should detect XMLHttpRequest', () => {
+  test('should detect XMLHttpRequest in background scripts', () => {
     fs.writeFileSync(path.join(testDir, 'bg.js'), `
       var xhr = new XMLHttpRequest();
     `);
@@ -113,11 +154,32 @@ describe('service-worker-rules', () => {
     const ast = parseScript(testDir, 'bg.js', findings);
     
     if (ast) {
-      detectXMLHttpRequest(context, ast, 'bg.js');
+      detectXMLHttpRequest(context, ast, 'bg.js', true);
     }
 
     const finding = findings.find(f => f.ruleId === 'XMLHTTPREQUEST_USAGE');
     expect(finding).toBeDefined();
     expect(finding?.severity).toBe('wound');
+  });
+
+  test('should NOT detect XMLHttpRequest in content scripts', () => {
+    fs.writeFileSync(path.join(testDir, 'content.js'), `
+      var xhr = new XMLHttpRequest();
+    `);
+
+    const findings: any[] = [];
+    const context: RuleContext = {
+      extensionRoot: testDir,
+      manifestData: { manifestVersion: 2, name: 'Test', version: '1.0', permissions: [] },
+      findings
+    };
+    const ast = parseScript(testDir, 'content.js', findings);
+    
+    if (ast) {
+      detectXMLHttpRequest(context, ast, 'content.js', false);
+    }
+
+    const finding = findings.find(f => f.ruleId === 'XMLHTTPREQUEST_USAGE');
+    expect(finding).toBeUndefined();
   });
 });

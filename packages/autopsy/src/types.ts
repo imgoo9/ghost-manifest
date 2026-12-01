@@ -123,8 +123,9 @@ export type RuleDetector = (
 export interface RuleDefinition {
   id: string;           // Unique rule identifier (e.g. "WEB_REQUEST_BLOCKING_LISTENER")
   severity: Severity;   // Impact classification
-  detector: (context: RuleContext, ast?: any, filePath?: string) => void; // Detection function
+  detector: (context: RuleContext, ast?: any, filePath?: string, isBackgroundScript?: boolean) => void; // Detection function
   scope: 'manifest' | 'script';  // Which pipeline stage applies this rule
+  requiresScriptType?: boolean;  // Whether the rule needs to know if it's a background script
 }
 
 /**

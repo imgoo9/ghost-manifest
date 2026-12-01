@@ -3,12 +3,18 @@ import type { RuleContext } from '../types';
 
 /**
  * Detect window usage (not available in service workers)
+ * Only applies to background scripts, not content scripts
  */
 export function detectWindowUsage(
   context: RuleContext,
   ast: any,
-  filePath: string
+  filePath: string,
+  isBackgroundScript: boolean = false
 ): void {
+  if (!isBackgroundScript) {
+    return;
+  }
+  
   walk.simple(ast, {
     Identifier(node: any) {
       if (node.name === 'window') {
@@ -28,12 +34,18 @@ export function detectWindowUsage(
 
 /**
  * Detect document usage (not available in service workers)
+ * Only applies to background scripts, not content scripts
  */
 export function detectDocumentUsage(
   context: RuleContext,
   ast: any,
-  filePath: string
+  filePath: string,
+  isBackgroundScript: boolean = false
 ): void {
+  if (!isBackgroundScript) {
+    return;
+  }
+  
   walk.simple(ast, {
     Identifier(node: any) {
       if (node.name === 'document') {
@@ -53,12 +65,18 @@ export function detectDocumentUsage(
 
 /**
  * Detect localStorage usage (not available in service workers)
+ * Only applies to background scripts, not content scripts
  */
 export function detectLocalStorage(
   context: RuleContext,
   ast: any,
-  filePath: string
+  filePath: string,
+  isBackgroundScript: boolean = false
 ): void {
+  if (!isBackgroundScript) {
+    return;
+  }
+  
   walk.simple(ast, {
     MemberExpression(node: any) {
       // localStorage.getItem, localStorage.setItem, etc.
@@ -93,12 +111,18 @@ export function detectLocalStorage(
 
 /**
  * Detect sessionStorage usage (not available in service workers)
+ * Only applies to background scripts, not content scripts
  */
 export function detectSessionStorage(
   context: RuleContext,
   ast: any,
-  filePath: string
+  filePath: string,
+  isBackgroundScript: boolean = false
 ): void {
+  if (!isBackgroundScript) {
+    return;
+  }
+  
   walk.simple(ast, {
     MemberExpression(node: any) {
       if (node.object?.type === 'Identifier' && node.object.name === 'sessionStorage') {
@@ -118,12 +142,18 @@ export function detectSessionStorage(
 
 /**
  * Detect XMLHttpRequest usage (not available in service workers, use fetch)
+ * Only applies to background scripts, not content scripts
  */
 export function detectXMLHttpRequest(
   context: RuleContext,
   ast: any,
-  filePath: string
+  filePath: string,
+  isBackgroundScript: boolean = false
 ): void {
+  if (!isBackgroundScript) {
+    return;
+  }
+  
   walk.simple(ast, {
     NewExpression(node: any) {
       if (node.callee?.type === 'Identifier' && node.callee.name === 'XMLHttpRequest') {
@@ -143,6 +173,7 @@ export function detectXMLHttpRequest(
 
 /**
  * Detect eval() usage (not allowed in MV3 CSP)
+ * Applies to all scripts
  */
 export function detectEvalUsage(
   context: RuleContext,
@@ -168,6 +199,7 @@ export function detectEvalUsage(
 
 /**
  * Detect new Function() usage (not allowed in MV3 CSP)
+ * Applies to all scripts
  */
 export function detectNewFunctionUsage(
   context: RuleContext,

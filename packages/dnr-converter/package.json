@@ -1,0 +1,16 @@
+{
+  "name": "dnr-converter",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "vitest": "^5.1.2",
+    "fast-check": "^4.11.0"
+  }
+}

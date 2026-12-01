@@ -8,6 +8,35 @@ import { applyManifestRules, applyScriptRules } from './pipeline/rule-engine';
 import { generateReport } from './pipeline/report-generator';
 
 /**
+ * Determine if a script file is a background script or content script
+ */
+function getScriptType(filePath: string, manifestData: ManifestData): 'background' | 'content' {
+  // Check background scripts
+  if (manifestData.background?.scripts) {
+    for (const bgScript of manifestData.background.scripts) {
+      if (bgScript === filePath) {
+        return 'background';
+      }
+    }
+  }
+  
+  // Check content scripts
+  if (manifestData.contentScripts) {
+    for (const cs of manifestData.contentScripts) {
+      if (cs.js) {
+        for (const csScript of cs.js) {
+          if (csScript === filePath) {
+            return 'content';
+          }
+        }
+      }
+    }
+  }
+  
+  return 'content'; // Default to content for safety
+}
+
+/**
  * Analyze an extension directory for MV2->MV3 incompatibilities
  */
 export async function analyzeExtension(extensionRoot: string): Promise<AutopsyReport> {
@@ -42,9 +71,10 @@ export async function analyzeExtension(extensionRoot: string): Promise<AutopsyRe
   
   // Parse and analyze each script
   for (const script of scripts) {
+    const scriptType = getScriptType(script, manifestData);
     const ast = parseScript(absRoot, script, context.findings);
     if (ast) {
-      applyScriptRules(context, ast, script);
+      applyScriptRules(context, ast, script, scriptType === 'background');
     }
   }
   

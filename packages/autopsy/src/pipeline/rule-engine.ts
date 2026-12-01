@@ -22,12 +22,13 @@ export function applyManifestRules(context: RuleContext): void {
 export function applyScriptRules(
   context: RuleContext,
   ast: any,
-  filePath: string
+  filePath: string,
+  isBackgroundScript: boolean = false
 ): void {
   const scriptRules = getScriptRules();
   for (const rule of scriptRules) {
     try {
-      (rule.detector as (context: RuleContext, ast: any, filePath?: string) => void)(context, ast, filePath);
+      (rule.detector as (context: RuleContext, ast: any, filePath?: string, isBackgroundScript?: boolean) => void)(context, ast, filePath, isBackgroundScript);
     } catch (e) {
       // Continue with other rules if one fails
       console.warn(`Rule ${rule.id} failed for ${filePath}:`, e);
