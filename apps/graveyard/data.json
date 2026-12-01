@@ -1,0 +1,470 @@
+[
+  {
+    "name": "PixelBlock",
+    "version": "0.0.17",
+    "findings": [
+      {
+        "ruleId": "WEB_REQUEST_BLOCKING_LISTENER",
+        "severity": "fatal",
+        "file": "bg.js",
+        "line": 1,
+        "snippet": " 1: chrome.webRequest.onBeforeSendHeaders.addListener(function(req){\n 2:   var blocking_response = {};\n 3:   // Determine whether to block this image request",
+        "explanation": "Blocking webRequest listener on onBeforeSendHeaders requires declarativeNetRequest in MV3.",
+        "fixRecipe": "## WEB_REQUEST_BLOCKING_LISTENER\n\n**MV2:**\n```\nchrome.webRequest.onBeforeSendHeaders.addListener(cb, filter, [\"blocking\"])\n```\n\n**MV3:**\n```\nchrome.declarativeNetRequest.update rules with RULE_ACTION_BLOCK, RULE_REQUEST_HEADERS\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/migration/#api-changes)",
+        "metadata": {
+          "eventName": "onBeforeSendHeaders",
+          "urlPatterns": [
+            "*://*.googleusercontent.com/proxy/*"
+          ],
+          "resourceTypes": [],
+          "extraInfoSpec": [
+            "requestHeaders",
+            "blocking"
+          ],
+          "returnBehaviors": [
+            "cancel"
+          ],
+          "conditions": [
+            {
+              "kind": "resourceType",
+              "value": "image"
+            },
+            {
+              "kind": "urlNotContains",
+              "value": "safe-img-pbza"
+            },
+            {
+              "kind": "headerContains",
+              "header": "referer",
+              "value": "//mail.google.com/"
+            }
+          ]
+        }
+      },
+      {
+        "ruleId": "DEPRECATED_EXTENSION_API",
+        "severity": "wound",
+        "file": "cs.js",
+        "line": 10,
+        "snippet": " 8:   // gmail.js\n 9:   var gmsrc = document.createElement('script');\n10:   gmsrc.src = chrome.extension.getURL('scripts/gmail.min.js');\n11:   document.getElementsByTagName('body')[0].appendChild(gmsrc);\n12: (empty line)",
+        "explanation": "chrome.extension.getURL is deprecated in MV3. Use chrome.runtime instead.",
+        "fixRecipe": "## DEPRECATED_EXTENSION_API\n\n**MV2:**\n```\nchrome.extension.getURL(path)\n```\n\n**MV3:**\n```\nchrome.runtime.getURL(path)\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/migration/#api-changes)",
+        "metadata": {
+          "apiName": "getURL",
+          "occurrences": 1
+        }
+      },
+      {
+        "ruleId": "DEPRECATED_EXTENSION_API",
+        "severity": "wound",
+        "file": "cs.js",
+        "line": 15,
+        "snippet": "13:   // main.js\n14:   var sm = document.createElement('script');\n15:   sm.src = chrome.extension.getURL('scripts/main.js');\n16:   document.getElementsByTagName('body')[0].appendChild(sm);\n17:   console.log('PixelBlock Ready!');",
+        "explanation": "chrome.extension.getURL is deprecated in MV3. Use chrome.runtime instead.",
+        "fixRecipe": "## DEPRECATED_EXTENSION_API\n\n**MV2:**\n```\nchrome.extension.getURL(path)\n```\n\n**MV3:**\n```\nchrome.runtime.getURL(path)\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/migration/#api-changes)",
+        "metadata": {
+          "apiName": "getURL",
+          "occurrences": 2
+        }
+      },
+      {
+        "ruleId": "DEPRECATED_EXTENSION_API",
+        "severity": "wound",
+        "file": "cs.js",
+        "line": 21,
+        "snippet": "19:   // throw images in\n20:   var redEye = document.createElement('img');\n21:   redEye.src = chrome.extension.getURL('images/track-block.png');\n22:   redEye.id = 'red-eye';\n23:   redEye.style.display = 'none';",
+        "explanation": "chrome.extension.getURL is deprecated in MV3. Use chrome.runtime instead.",
+        "fixRecipe": "## DEPRECATED_EXTENSION_API\n\n**MV2:**\n```\nchrome.extension.getURL(path)\n```\n\n**MV3:**\n```\nchrome.runtime.getURL(path)\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/migration/#api-changes)",
+        "metadata": {
+          "apiName": "getURL",
+          "occurrences": 3
+        }
+      },
+      {
+        "ruleId": "DEPRECATED_EXTENSION_API",
+        "severity": "wound",
+        "file": "cs.js",
+        "line": 34,
+        "snippet": "32:   var bs = document.createElement('script');\n33:   bs.id = 'bs-script';\n34:   bs.setAttribute('data-src', chrome.extension.getURL('scripts/bootstrap.js'));\n35:   document.getElementsByTagName('body')[0].appendChild(bs);\n36: (empty line)",
+        "explanation": "chrome.extension.getURL is deprecated in MV3. Use chrome.runtime instead.",
+        "fixRecipe": "## DEPRECATED_EXTENSION_API\n\n**MV2:**\n```\nchrome.extension.getURL(path)\n```\n\n**MV3:**\n```\nchrome.runtime.getURL(path)\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/migration/#api-changes)",
+        "metadata": {
+          "apiName": "getURL",
+          "occurrences": 4
+        }
+      },
+      {
+        "ruleId": "DEPRECATED_EXTENSION_API",
+        "severity": "wound",
+        "file": "cs.js",
+        "line": 39,
+        "snippet": "37:   //add bootstrap css\n38:   var css = document.createElement('link');\n39:   css.href = chrome.extension.getURL('styles/bootstrap.css');\n40:   css.rel = 'stylesheet';\n41:   document.getElementsByTagName('body')[0].appendChild(css);",
+        "explanation": "chrome.extension.getURL is deprecated in MV3. Use chrome.runtime instead.",
+        "fixRecipe": "## DEPRECATED_EXTENSION_API\n\n**MV2:**\n```\nchrome.extension.getURL(path)\n```\n\n**MV3:**\n```\nchrome.runtime.getURL(path)\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/migration/#api-changes)",
+        "metadata": {
+          "apiName": "getURL",
+          "occurrences": 5
+        }
+      },
+      {
+        "ruleId": "MANIFEST_VERSION",
+        "severity": "fatal",
+        "file": "manifest.json",
+        "line": 1,
+        "snippet": "  \"manifest_version\": 2,",
+        "explanation": "This extension uses Manifest V2, which was disabled in Chrome 2025 and removed from the Web Store in August 2026.",
+        "fixRecipe": "## MANIFEST_VERSION\n\n**MV2:**\n```\n\"manifest_version\": 2\n```\n\n**MV3:**\n```\n\"manifest_version\": 3\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/intro/)"
+      },
+      {
+        "ruleId": "BACKGROUND_SCRIPTS",
+        "severity": "fatal",
+        "file": "manifest.json",
+        "line": 1,
+        "snippet": "  \"background\": {\n    \"scripts\": [\"bg.js\"]",
+        "explanation": "This extension uses background scripts: bg.js. MV3 requires service workers instead.",
+        "fixRecipe": "## BACKGROUND_SCRIPTS\n\n**MV2:**\n```\n\"background\": { \"scripts\": [\"bg.js\"] }\n```\n\n**MV3:**\n```\n\"background\": { \"service_worker\": \"sw.js\" }\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/architecture-overview/#event-driven)"
+      },
+      {
+        "ruleId": "BACKGROUND_PERSISTENT",
+        "severity": "wound",
+        "file": "manifest.json",
+        "line": 1,
+        "snippet": "  \"background\": {\n    \"persistent\": true",
+        "explanation": "Background persistent flag is only used in MV2. MV3 service workers are event-driven and cannot be persistent.",
+        "fixRecipe": "No recipe available for BACKGROUND_PERSISTENT. Please consult the MV3 migration guide."
+      },
+      {
+        "ruleId": "WEB_REQUEST_BLOCKING",
+        "severity": "fatal",
+        "file": "manifest.json",
+        "line": 1,
+        "snippet": "  \"permissions\": [\"webRequestBlocking\"]",
+        "explanation": "webRequestBlocking permission is required for blocking webRequest listeners. In MV3, use declarativeNetRequest instead.",
+        "fixRecipe": "## WEB_REQUEST_BLOCKING\n\n**MV2:**\n```\n\"permissions\": [\"webRequestBlocking\"]\n```\n\n**MV3:**\n```\n\"permissions\": [\"declarativeNetRequest\"]\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/migration/#api-changes)"
+      },
+      {
+        "ruleId": "WEB_ACCESSIBLE_RESOURCES_ARRAY",
+        "severity": "wound",
+        "file": "manifest.json",
+        "line": 1,
+        "snippet": "  \"web_accessible_resources\": [\"scripts/*.js\",\"images/*.png\",\"styles/*.css\"]",
+        "explanation": "MV2 uses a simple array for web_accessible_resources. MV3 requires an array of objects with resources and matches.",
+        "fixRecipe": "No recipe available for WEB_ACCESSIBLE_RESOURCES_ARRAY. Please consult the MV3 migration guide."
+      }
+    ],
+    "manifest": {
+      "manifest_version": 3,
+      "name": "PixelBlock",
+      "version": "0.0.17",
+      "permissions": [
+        "declarativeNetRequestWithHostAccess"
+      ],
+      "host_permissions": [
+        "*://*.googleusercontent.com/proxy/*",
+        "*://mail.google.com/*"
+      ],
+      "declarative_net_request": {
+        "rule_resources": [
+          {
+            "id": "ruleset_1",
+            "path": "rules.json",
+            "enabled": true
+          }
+        ]
+      },
+      "background": {
+        "service_worker": "bg.js"
+      },
+      "content_scripts": [
+        {
+          "matches": [
+            "*://mail.google.com/*"
+          ],
+          "js": [
+            "cs.js"
+          ],
+          "run_at": "document_end"
+        }
+      ],
+      "web_accessible_resources": [
+        {
+          "resources": [
+            "scripts/*.js",
+            "images/*.png",
+            "styles/*.css"
+          ],
+          "matches": [
+            "*://mail.google.com/*"
+          ]
+        }
+      ]
+    },
+    "rules": [
+      {
+        "id": 1,
+        "priority": 1100,
+        "action": {
+          "type": "allow"
+        },
+        "condition": {
+          "urlFilter": "safe-img-pbza",
+          "resourceTypes": [
+            "image"
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "priority": 100,
+        "action": {
+          "type": "block"
+        },
+        "condition": {
+          "resourceTypes": [
+            "image"
+          ],
+          "initiatorDomains": [
+            "mail.google.com"
+          ],
+          "urlFilter": "||googleusercontent.com/proxy/"
+        }
+      }
+    ],
+    "needsAgent": {
+      "required": false,
+      "reasons": []
+    },
+    "backgroundCode": "// bg.js\nchrome.webRequest.onBeforeSendHeaders.addListener(function(req){\n  var blocking_response = {};\n  // Determine whether to block this image request\n  var safe = req.url.indexOf('safe-img-pbza') > 0? true:false;\n  \n\n  //Check if this request came from gmail\n  var from_gmail = false, headers = req.requestHeaders;\n  for(var i = 0; i < headers.length; i++) {\n   if(headers[i].name.toLowerCase() == 'referer'){\n     if(headers[i].value.indexOf('//mail.google.com/') > 0){\n       from_gmail = true;\n       break;\n     }\n   }\n  }\n\n  if(req.type == 'image' && !safe && from_gmail){\n    blocking_response.cancel = true;\n  }\n  return blocking_response;\n},\n{urls: [ \"*://*.googleusercontent.com/proxy/*\" ]},['requestHeaders','blocking']);\n",
+    "seanceReports": [
+      {
+        "fileName": "pixelblock-before-conditions.seance.json",
+        "scenario": "pixelblock",
+        "probes": [
+          {
+            "name": "tracker pixel",
+            "url": "https://lh3.googleusercontent.com/proxy/track1.gif",
+            "expected": "blocked",
+            "mv2": "blocked",
+            "mv3": "blocked",
+            "match": true,
+            "asExpected": true
+          },
+          {
+            "name": "whitelisted image",
+            "url": "https://lh3.googleusercontent.com/proxy/safe-img-pbza.gif",
+            "expected": "loaded",
+            "mv2": "loaded",
+            "mv3": "blocked",
+            "match": false,
+            "asExpected": false
+          }
+        ],
+        "verdict": "MISMATCH",
+        "shims": [
+          "firefox-pixelblock-host-permission"
+        ],
+        "oracle": "live"
+      },
+      {
+        "fileName": "pixelblock.seance.json",
+        "scenario": "pixelblock",
+        "probes": [
+          {
+            "name": "tracker pixel",
+            "url": "https://lh3.googleusercontent.com/proxy/track1.gif",
+            "expected": "blocked",
+            "mv2": "blocked",
+            "mv3": "blocked",
+            "match": true,
+            "asExpected": true
+          },
+          {
+            "name": "whitelisted image",
+            "url": "https://lh3.googleusercontent.com/proxy/safe-img-pbza.gif",
+            "expected": "loaded",
+            "mv2": "loaded",
+            "mv3": "loaded",
+            "match": true,
+            "asExpected": true
+          }
+        ],
+        "verdict": "MATCH",
+        "shims": [
+          "firefox-pixelblock-host-permission"
+        ],
+        "oracle": "live"
+      }
+    ]
+  },
+  {
+    "name": "Fake Request Header",
+    "version": "1.0.1",
+    "findings": [
+      {
+        "ruleId": "LOCAL_STORAGE",
+        "severity": "wound",
+        "file": "datastore.js",
+        "line": 5,
+        "snippet": " 3:   \"use strict\";\n 4: (empty line)\n 5:   var storage = localStorage;\n 6:   var key = \"fakes.json\";\n 7: (empty line)",
+        "explanation": "localStorage is not available in MV3 service workers.",
+        "fixRecipe": "## LOCAL_STORAGE\n\n**MV2:**\n```\nlocalStorage.setItem(key, value)\n```\n\n**MV3:**\n```\nchrome.storage.local.set({key: value})\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/migration/#api-changes)"
+      },
+      {
+        "ruleId": "DEPRECATED_EXTENSION_API",
+        "severity": "wound",
+        "file": "datastore.js",
+        "line": 13,
+        "snippet": "11:     });\n12:     storage.setItem(key, JSON.stringify(policies));\n13:     chrome.extension.sendMessage(\"DataUpdated\");\n14:   };\n15: (empty line)",
+        "explanation": "chrome.extension.sendMessage is deprecated in MV3. Use chrome.runtime instead.",
+        "fixRecipe": "## DEPRECATED_EXTENSION_API\n\n**MV2:**\n```\nchrome.extension.getURL(path)\n```\n\n**MV3:**\n```\nchrome.runtime.getURL(path)\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/migration/#api-changes)",
+        "metadata": {
+          "apiName": "sendMessage",
+          "occurrences": 1
+        }
+      },
+      {
+        "ruleId": "WEB_REQUEST_BLOCKING_LISTENER",
+        "severity": "fatal",
+        "file": "events.js",
+        "line": 44,
+        "snippet": "42:   rePatterns = data.map(function(policy){ return new RegExp(policy.pattern.replace(/\\*/g, \".*\")); });\n43: (empty line)\n44:   chrome.webRequest.onBeforeSendHeaders.addListener(\n45:     beforeEventCallback,\n46:     {",
+        "explanation": "Blocking webRequest listener on onBeforeSendHeaders requires declarativeNetRequest in MV3.",
+        "fixRecipe": "## WEB_REQUEST_BLOCKING_LISTENER\n\n**MV2:**\n```\nchrome.webRequest.onBeforeSendHeaders.addListener(cb, filter, [\"blocking\"])\n```\n\n**MV3:**\n```\nchrome.declarativeNetRequest.update rules with RULE_ACTION_BLOCK, RULE_REQUEST_HEADERS\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/migration/#api-changes)",
+        "metadata": {
+          "eventName": "onBeforeSendHeaders",
+          "urlPatterns": [],
+          "resourceTypes": [],
+          "extraInfoSpec": [
+            "blocking",
+            "requestHeaders"
+          ],
+          "returnBehaviors": [
+            "modifyHeaders"
+          ],
+          "conditions": [],
+          "classification": "dynamic header rewrite"
+        }
+      },
+      {
+        "ruleId": "DEPRECATED_EXTENSION_API",
+        "severity": "wound",
+        "file": "events.js",
+        "line": 54,
+        "snippet": "52: (empty line)\n53: (empty line)\n54: chrome.extension.onMessage.addListener(\n55:   function(message){\n56:     if(message === \"DataUpdated\") {",
+        "explanation": "chrome.extension.onMessage is deprecated in MV3. Use chrome.runtime instead.",
+        "fixRecipe": "## DEPRECATED_EXTENSION_API\n\n**MV2:**\n```\nchrome.extension.getURL(path)\n```\n\n**MV3:**\n```\nchrome.runtime.getURL(path)\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/migration/#api-changes)",
+        "metadata": {
+          "apiName": "onMessage",
+          "occurrences": 1
+        }
+      },
+      {
+        "ruleId": "MANIFEST_VERSION",
+        "severity": "fatal",
+        "file": "manifest.json",
+        "line": 1,
+        "snippet": "  \"manifest_version\": 2,",
+        "explanation": "This extension uses Manifest V2, which was disabled in Chrome 2025 and removed from the Web Store in August 2026.",
+        "fixRecipe": "## MANIFEST_VERSION\n\n**MV2:**\n```\n\"manifest_version\": 2\n```\n\n**MV3:**\n```\n\"manifest_version\": 3\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/intro/)"
+      },
+      {
+        "ruleId": "BACKGROUND_SCRIPTS",
+        "severity": "fatal",
+        "file": "manifest.json",
+        "line": 1,
+        "snippet": "  \"background\": {\n    \"scripts\": [\"datastore.js\",\"policy.js\",\"events.js\"]",
+        "explanation": "This extension uses background scripts: datastore.js, policy.js, events.js. MV3 requires service workers instead.",
+        "fixRecipe": "## BACKGROUND_SCRIPTS\n\n**MV2:**\n```\n\"background\": { \"scripts\": [\"bg.js\"] }\n```\n\n**MV3:**\n```\n\"background\": { \"service_worker\": \"sw.js\" }\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/architecture-overview/#event-driven)"
+      },
+      {
+        "ruleId": "WEB_REQUEST_BLOCKING",
+        "severity": "fatal",
+        "file": "manifest.json",
+        "line": 1,
+        "snippet": "  \"permissions\": [\"webRequestBlocking\"]",
+        "explanation": "webRequestBlocking permission is required for blocking webRequest listeners. In MV3, use declarativeNetRequest instead.",
+        "fixRecipe": "## WEB_REQUEST_BLOCKING\n\n**MV2:**\n```\n\"permissions\": [\"webRequestBlocking\"]\n```\n\n**MV3:**\n```\n\"permissions\": [\"declarativeNetRequest\"]\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/migration/#api-changes)"
+      },
+      {
+        "ruleId": "CSP_STRING_FORMAT",
+        "severity": "wound",
+        "file": "manifest.json",
+        "line": 1,
+        "snippet": "  \"content_security_policy\": \"script-src 'self' 'unsafe-eval'; object-src 'self'\"",
+        "explanation": "MV2 allows string CSP. MV3 requires an object with extension_pages and/or sandbox properties.",
+        "fixRecipe": "No recipe available for CSP_STRING_FORMAT. Please consult the MV3 migration guide."
+      },
+      {
+        "ruleId": "CSP_UNSAFE_EVAL",
+        "severity": "fatal",
+        "file": "manifest.json",
+        "line": 1,
+        "snippet": "  \"content_security_policy\": \"script-src 'self' 'unsafe-eval'; object-src 'self'\"",
+        "explanation": "unsafe-eval is not allowed in MV3 extension pages CSP.",
+        "fixRecipe": "## CSP_UNSAFE_EVAL\n\n**MV2:**\n```\n\"content_security_policy\": \"script-src 'self' 'unsafe-eval'\"\n```\n\n**MV3:**\n```\nRemove unsafe-eval. Refactor any code using eval().\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/migration/#csp)"
+      },
+      {
+        "ruleId": "WEB_REQUEST_BLOCKING_LISTENER",
+        "severity": "fatal",
+        "file": "policy.js",
+        "line": 15,
+        "snippet": "13:     try {\n14:       var dummy = function(){};\n15:       chrome.webRequest.onBeforeSendHeaders.addListener(\n16:         dummy,\n17:         { urls: [policy.pattern] },",
+        "explanation": "Blocking webRequest listener on onBeforeSendHeaders requires declarativeNetRequest in MV3.",
+        "fixRecipe": "## WEB_REQUEST_BLOCKING_LISTENER\n\n**MV2:**\n```\nchrome.webRequest.onBeforeSendHeaders.addListener(cb, filter, [\"blocking\"])\n```\n\n**MV3:**\n```\nchrome.declarativeNetRequest.update rules with RULE_ACTION_BLOCK, RULE_REQUEST_HEADERS\n```\n\n[Documentation](https://developer.chrome.com/docs/extensions/mv3/migration/#api-changes)",
+        "metadata": {
+          "eventName": "onBeforeSendHeaders",
+          "urlPatterns": [
+            null
+          ],
+          "resourceTypes": [],
+          "extraInfoSpec": [
+            "blocking",
+            "requestHeaders"
+          ],
+          "returnBehaviors": [],
+          "conditions": []
+        }
+      }
+    ],
+    "manifest": {
+      "manifest_version": 3,
+      "name": "Fake Request Header",
+      "version": "1.0.1",
+      "permissions": [
+        "declarativeNetRequestWithHostAccess"
+      ],
+      "host_permissions": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "declarative_net_request": {
+        "rule_resources": [
+          {
+            "id": "ruleset_1",
+            "path": "rules.json",
+            "enabled": true
+          }
+        ]
+      },
+      "background": {
+        "type": "module",
+        "service_workers": [
+          "datastore.js",
+          "policy.js",
+          "events.js"
+        ]
+      }
+    },
+    "rules": [],
+    "needsAgent": {
+      "required": true,
+      "reasons": [
+        "multiple background scripts",
+        "runtime header rewrite -> chrome.declarativeNetRequest.updateDynamicRules with modifyHeaders",
+        "runtime URL pattern -> needs dynamic rule creation"
+      ]
+    },
+    "backgroundCode": "// datastore.js\n/*global chrome, Policy */\nvar Datastore = (function(){\n  \"use strict\";\n\n  var storage = localStorage;\n  var key = \"fakes.json\";\n\n  var save = function(policies) {\n    policies = policies.filter(function(policy){\n      return Policy.validate(policy);\n    });\n    storage.setItem(key, JSON.stringify(policies));\n    chrome.extension.sendMessage(\"DataUpdated\");\n  };\n\n  var load = function() {\n    return JSON.parse(storage.getItem(key)) || [];\n  };\n\n  var remove = function(index) {\n    var data = load();\n    data.splice(index, 1);\n    save(data);\n  };\n\n  var swap = function(a, b) {\n    var data = load();\n    var tmp = data[a];\n    data[a] = data[b];\n    data[b] = tmp;\n    save(data);\n  };\n\n  return {\n    save: save,\n    load: load,\n    remove: remove,\n    swap: swap\n  };\n\n})();\n\n\n// policy.js\n/*global chrome */\nvar Policy = (function(){\n  \"use strict\";\n\n  var patternRegex = new RegExp('^(?:\\\\*|https?)://(?:\\\\*|(?:\\\\*[.])[^\\\\*]*|[^\\\\*]+)/.*$');\n\n  var validate = function(policy) {\n    if(!policy.pattern) return false;\n    if(!patternRegex.test(policy.pattern)) return false;\n\n    // validation for URL pattern\n    // http://developer.chrome.com/extensions/match_patterns.html\n    try {\n      var dummy = function(){};\n      chrome.webRequest.onBeforeSendHeaders.addListener(\n        dummy,\n        { urls: [policy.pattern] },\n        [\"blocking\", \"requestHeaders\"]\n      );\n      chrome.webRequest.onBeforeSendHeaders.removeListener(dummy);\n      return true;\n    } catch(e) {\n      console.log(\"unfiltered regex but illegal policy.pattern\", policy.pattern);\n      return false;\n    }\n  };\n\n  var ruletypes = {\n    noop: {\n      label: \"noop\",\n      desc: \"nothing to do\"\n    },\n    empty: {\n      label: \"empty\",\n      desc: \"don't send\"\n    },\n    fixed: {\n      label: \"fixed\",\n      desc: \"always send fixed string (%URL% is a special value that will be replaced by matched URL)\"\n    }\n  };\n\n  var calculateRuledValue = function(rule, url) {\n    switch(rule.ruletype) {\n      case \"noop\":\n        return null;\n\n      case \"empty\":\n        return \"\";\n\n      case \"fixed\":\n        return rule.value.replace(\"%URL%\", url);\n    }\n  };\n\n  return {\n    RULES: [\"Referer\", \"Cookie\", \"User-Agent\"],\n    RULETYPES: ruletypes,\n    patternRegex: patternRegex,\n    validate: validate,\n\n// events.js\n/*global Policy, chrome, Datastore */\nvar data, rePatterns;\n\nfunction beforeEventCallback(details){\n  var matchedUrl = details.url;\n  var index = 0;\n  rePatterns.some(function(pattern){\n    ++index;\n    return pattern.test(matchedUrl);\n  });\n  var policy = data[index - 1];\n  var targetHeaders = Object.keys(policy.rules);\n  var sendHeaders = details.requestHeaders;\n\n  targetHeaders.forEach(function(name){\n    var value = Policy.calculateRuledValue(policy.rules[name], matchedUrl);\n    if(value === null) {\n      // \"noop\"\n      return;\n    }\n\n    sendHeaders = sendHeaders.filter(function(head){\n      return head.name !== name;\n    });\n\n    if(value && value.length > 0) {\n      // only push \"fixed\"\n      sendHeaders.push({\n        name: name,\n        value: value\n      });\n    }\n  });\n\n  return {\n    requestHeaders: sendHeaders\n  };\n}\n\nfunction setupEventMonitor() {\n  data = Datastore.load();\n  rePatterns = data.map(function(policy){ return new RegExp(policy.pattern.replace(/\\*/g, \".*\")); });\n\n  chrome.webRequest.onBeforeSendHeaders.addListener(\n    beforeEventCallback,\n    {\n      urls: data.map(function(rule){ return rule.pattern; })\n    },\n    [\"blocking\", \"requestHeaders\"]\n  );\n}\n\n\nchrome.extension.onMessage.addListener(\n  function(message){\n    if(message === \"DataUpdated\") {\n      chrome.webRequest.onBeforeSendHeaders.removeListener(beforeEventCallback);\n      setupEventMonitor();\n    }\n  }",
+    "seanceReports": []
+  }
+]

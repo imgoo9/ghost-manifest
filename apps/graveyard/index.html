@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghost Manifest — The Graveyard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%237CFFB2' d='M8 0L10 5H6L8 0zM6 6h4l1 5H5L6 6z'/><circle cx='8' cy='13' r='1' fill='%237CFFB2'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="graveyard-header">
+    <h1>Ghost Manifest</h1>
+    <p class="subtitle">resurrecting Manifest V2 extensions</p>
+    <p class="stat">Chrome removed every remaining MV2 extension from the Web Store on 2026-08-31</p>
+  </header>
+
+  <main id="extension-list" class="extension-list" role="list">
+    <!-- Tombstones injected here -->
+  </main>
+
+  <dialog id="detail-panel" class="detail-panel" aria-modal="true">
+    <div class="detail-header">
+      <h2 id="detail-name"></h2>
+      <span id="detail-version" class="version-badge"></span>
+      <button id="close-detail" class="close-btn" aria-label="Close panel">&times;</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-autopsy" id="tab-autopsy">Autopsy</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-resurrection" id="tab-resurrection">Resurrection</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-seance" id="tab-seance">Séance</button>
+    </div>
+    <div class="tab-content">
+      <div id="panel-autopsy" class="tab-panel" role="tabpanel" aria-labelledby="tab-autopsy">
+        <div class="findings-section"></div>
+      </div>
+      <div id="panel-resurrection" class="tab-panel" role="tabpanel" aria-labelledby="tab-resurrection" hidden>
+        <div class="resurrection-section"></div>
+      </div>
+      <div id="panel-seance" class="tab-panel" role="tabpanel" aria-labelledby="tab-seance" hidden>
+        <div class="seance-section"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
