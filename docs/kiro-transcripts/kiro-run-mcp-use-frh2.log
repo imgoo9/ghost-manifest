@@ -1,0 +1,35 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I don't see any ghost-manifest MCP tools available in my current toolset. The tools I have access to are general-purpose (file operations, bash execution, web fetching, etc.), not the specific MCP tools like `resurrect` that you're referring to.
+
+To use the ghost-manifest MCP tools, the MCP server would need to be configured and running. Let me check the current MCP configuration:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Failed: Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The MCP server is configured at the workspace level. However, I don't have the `resurrect` tool available in my tool list. This suggests the MCP server may not be fully initialized or connected yet.
+
+**Needs-agent items:**
+
+1. **MCP tool unavailable** — The `resurrect` tool is not showing in my tool list despite the ghost-manifest MCP server being configured
+2. **Server may not be connected** — The MCP server process needs to be running and communication established
+3. **Tool registration pending** — Kiro may need to fetch/register the available tools from the MCP server first
+4. **Dependency check** — `tsx` and server dependencies may need installation (`npx tsx` may fail if packages not installed)
+5. **Workspace activation** — The MCP tools might only be available when working within the correct workspace context
+
+Let me try executing the server command to see if it works:
+
+[tool] Start MCP server in background
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The MCP server started in background. I still don't have the `resurrect` tool available in my tool list, which means either:
+- The MCP server needs to be fully initialized and communicate its available tools to Kiro
+- There's a handshake/registration process needed
+- The server implementation may not be complete or advertising the tools correctly
+
+Without the actual `resurrect` MCP tool available, I cannot execute the requested command. The tools list I have access to remains general-purpose only.
+EXIT 0

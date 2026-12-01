@@ -1,0 +1,181 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll help you create a spec for the autopsy package. Based on your description, this is a **new feature** (building the static analyzer).
+
+Let me present the entry point choice:
+[tool] **What do you want to start with?**
+[question] the agent asked: **What do you want to start with?** [options: Requirements | Technical Design] — questions cannot be answered in non-interactive mode, so it continues without an answer.
+[tool] status: Failed: **What do you want to start with?**
+Perfect! I'll proceed with the Requirements-first approach for the autopsy feature.
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Excellent! I've created comprehensive requirements for the autopsy static analyzer package. The requirements document includes 11 detailed requirements in EARS format covering:
+
+- Manifest parsing and incompatibility detection
+- Background script discovery (including from HTML pages)
+- AST-based JavaScript analysis using acorn
+- Detailed webRequest blocking analysis with filter extraction
+- Deprecated API detection
+- Service worker incompatibility checks
+- Structured JSON + human summary output
+- Both CLI and library interfaces
+- Specimen-based acceptance tests for PixelBlock and fake-request-header
+
+You can now generate the technical design or jump straight to creating a task list.
+=== REVISION 1 ===
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll update the requirements document with your corrections. Let me delegate this to the requirements phase subagent to incorporate your feedback while maintaining EARS format.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Perfect! I've updated the requirements document with all your corrections:
+
+**Key Changes:**
+
+1. **New DEPRECATED_EXTENSION_API rule** - Now covers chrome.extension.getURL/onMessage/sendMessage/onRequest/sendRequest (all fatal severity, fix: chrome.runtime.*). The PixelBlock test now correctly asserts five getURL occurrences instead of getBackgroundPage.
+
+2. **Enhanced webRequest blocking detection** - Now records event name, extraInfoSpec, filter, and statically detectable conditions (type checks, URL substring checks, header checks). Detects cancel:true assignments to returned objects (not just literal returns). The PixelBlock test now correctly verifies onBeforeSendHeaders with the proxy URL filter and conditional cancellation guards.
+
+3. **fake-request-header corrections** - Tests now verify the three background scripts (datastore.js, policy.js, events.js), localStorage usage (BACKGROUND_DOM_STORAGE fatal), dynamic header rewrite classification, and chrome.extension API usage.
+
+The document maintains EARS format and passed validation. Ready to proceed to technical design!
+=== APPROVE REQ -> DESIGN ===
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Prework
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Completed
+[tool] status: Pending
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Count total lines in design.md
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-tools=run_command to auto-approve this tool, or --trust-all-tools to auto-approve every tool.
+[tool] status: Failed: Count total lines in design.md
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Check specific lines where warnings occurred
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-tools=run_command to auto-approve this tool, or --trust-all-tools to auto-approve every tool.
+[tool] status: Failed: Check specific lines where warnings occurred
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Excellent! I've created the technical design document. Here's what it delivers:
+
+**Architecture**: Five-stage pipeline (Manifest Parser → Script Discovery → AST Analysis → Rule Engine → Report Generator)
+
+**Module Layout** (`packages/autopsy/src`):
+- `pipeline/` - Five stage modules
+- `rules/` - Rule registry + detection by category
+- `utils/` - AST helpers, HTML parser, snippet extractor
+
+**Key Technical Decisions**:
+- **acorn + acorn-walk** for AST traversal
+- **Member chain resolution** walks `MemberExpression` nodes to identify `chrome.namespace.api.method` patterns
+- **Listener condition extraction** analyzes callback bodies for type checks, URL substring checks, header inspections
+- **HTML script discovery** uses regex to extract `<script src>` paths
+- **CLI**: `ghost-autopsy <dir> [--json] [--summary] [--output <file>]`
+
+**Testing Strategy**:
+- **Specimen tests** (vitest): Exact assertions against both specimens
+- **Property tests** (fast-check): 18 correctness properties including determinism, detection completeness, valid file:line locations, snippet consistency, deduplication
+- **Unit tests**: AST helpers, parsers, extractors
+
+Ready to generate the task list!
+=== APPROVE DESIGN -> TASKS ===
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Perfect! I've created the implementation plan with **29 required tasks** organized into **18 dependency waves**:
+
+**Foundation** (Waves 0-1): Project setup, TypeScript types, path utilities  
+**Pipeline Core** (Waves 2-5): Manifest parser, script discovery, HTML extraction, AST analysis  
+**Detection Rules** (Waves 6-7): WebRequest blocking, deprecated APIs, service worker checks, migration recipes  
+**Orchestration** (Waves 8-11): Rule registry, detection engine, report generator, main analyzer  
+**CLI** (Wave 12): Command-line interface  
+**Testing** (Waves 13-15): Specimen tests for both fixtures, 18 property-based tests  
+**Polish** (Waves 16-17): Documentation and final verification
+
+All tasks include requirement references and integrated tests. No optional tasks—everything is required for a complete implementation.
+
+Your plan is ready. Tell me which you'd like:
+
+- Run the required tasks now
+- Analyze the requirements first — review what was generated in the background before running anything

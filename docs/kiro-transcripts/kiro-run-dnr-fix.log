@@ -1,0 +1,162 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Failed: Read File
+[tool] List Directory
+[tool] status: Failed: List Directory: Tool "list_directory" is not available.
+[tool] List spec files for dnr-converter
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] List test files
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run tests to see current failures
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Failed: Invalid input for str_replace — path: expected string, received undefined
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Now I need to fix the web_accessible_resources logic to properly capture content script matches:
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now let's add regression tests for all the bugs:
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run tests to verify fixes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run tests to verify fixes
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The web_accessible_resources handling looks correct. Let me check the MV2Manifest type definition:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The issue is that the `web_accessible_resources` property on MV2Manifest uses camelCase (`webAccessibleResources`) but the test is using the TypeScript interface. The problem might be that the test is creating `webAccessibleResources` as a property on the mock object but the test is creating the property name differently. Let me check the actual property name being used:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The code looks correct. The issue might be that the tests are using `as any` and TypeScript isn't catching the property name. Let me debug the failing test:
+
+[tool] Debug the web_accessible_resources issue
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Debug the web_accessible_resources issue
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+The build is failing. I need to fix the type definitions. Let me update the type definitions first:
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The `web_accessible_resources` is not appearing in the output. Looking at the test input again, I see the issue - the test uses `web_accessible_resources` but the code is checking `mv2Manifest.webAccessibleResources` (camelCase). The test is using a different property name. Let me check the test input format:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The test uses `web_accessible_resources` (snake_case), but the MV2Manifest interface defines `webAccessibleResources` (camelCase). TypeScript will accept it due to `as any`, but at runtime the property is `web_accessible_resources` not `webAccessibleResources`. I need to make the code case-insensitive or fix the test. Since the spec says "MV2 manifest" which is a JSON spec that could have either, I'll make the code handle both:
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All tests pass. Let me verify the PixelBlock manifest conversion is correct:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 5 bugs are fixed:
+1. ✅ No `requestHeaders` condition when `initiatorDomains` is set (headerContains → initiatorDomains conversion)
+2. ✅ `enabled: true` added to `rule_resources`
+3. ✅ Host patterns from permissions (including `*://*.googleusercontent.com/proxy/*`) moved to `host_permissions`
+4. ✅ `web_accessible_resources` properly converted from MV2 string array to MV3 object form with content script matches
+5. ✅ No spurious `needsAgent` note for `declarativeNetRequest`
+EXIT 0

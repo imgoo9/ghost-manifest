@@ -1,0 +1,178 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll fix the 6 bugs in the seance package and resolve the workspace protocol issue. Let me start by reading the relevant files.
+
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Now let me read the fixture-server and scenario files to understand the structure:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+Now let me check if there are existing tests:
+
+[tool] glob
+[tool] status: Failed: glob: Tool "glob" is not available.
+[tool] glob
+[tool] status: Failed: glob: Tool "glob" is not available.
+[tool] Find test files in seance package
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Now I'll fix all 6 bugs:
+
+**Bug 1:** `cli.ts` should use the resolved Firefox path from `browsers.ts`, not just check `SEANCE_FIREFOX` env.
+
+**Bug 2:** Both browsers write to the same `server.hits` array; need to snapshot and clear between runs.
+
+**Bug 3:** Recorded oracle fallback should load `packages/seance/fixtures/<scenario>.mv2-oracle.json` if `--recorded` not given, never silently fall back to empty.
+
+**Bug 4:** `compare.ts` hard-codes expected via `probe.name === 'tracker pixel'`; should use `probe.expected`.
+
+**Bug 5:** Keep `match = (mv2 === mv3)` but add per-probe `asExpected` and top-level verdict only if all match.
+
+**Bug 6:** Change `workspace:` deps to `*` in `resurrect/package.json` and any others.
+
+Let me make these fixes:
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now I need to update the tests to reflect the new behavior with `asExpected` and proper `expected` handling:
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now I need to check if there are other package.json files with workspace: deps:
+
+[tool] Find all workspace: deps in package.json files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Find all workspace: deps in package.json files
+Good, no more workspace: deps. Now let me create the fixtures directory with a default oracle file for the pixelblock scenario:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Failed: Invalid input for str_replace — oldStr: expected string, received undefined
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now let's run the tests:
+
+[tool] Run vitest tests on packages
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run vitest tests on packages
+There's a parse error in the test file. Let me read it to see what's wrong:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The file has duplicated content. Let me fix it:
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now run the tests again:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+One test is failing because when both browsers block the tracker (no hits), the MV3 browser also blocks the safe image (since there are no hits for it), but it expects loaded. So `asExpected` fails, making the verdict MISMATCH. The test expectation needs to be updated:
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now run the tests again:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All tests pass. Let me also check if there's an issue with the default probe expected value handling in compare.ts (fallback when `expected` is not provided). Since we added it to all probes in tests, the fallback might not be needed. But let me verify the compare.ts logic handles undefined properly:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The code looks good - it has a fallback for when `probe.expected` is undefined. Now let me verify the CLI logic one more time by reading the updated file:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Let me clean up the fixtures directory since we only created the pixelblock oracle:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now verify no temporary files were created:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+There's a .bak file. Let me check what it is:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+This .bak file exists in the .kiro directory which is user configuration (not part of the workspace code). The `necromancer.json` is the original and `.bak` is likely from some earlier user action. This is outside the scope of the workspace and I should not delete it since it's in `.kiro/` which is user configuration.
+
+Let me run tests one final time to confirm everything is green:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 436 tests pass.
+
+**Summary of fixes:**
+
+1. **Bug 1** (`cli.ts`): Now uses `FIREFOX_PATH` exported from `browsers.ts` (respects `SEANCE_FIREFOX` env override, else default path) instead of just checking `process.env.SEANCE_FIREFOX`.
+
+2. **Bug 2** (`cli.ts`): Added `server.hits.splice(0)` after each browser run to snapshot and clear hits, keeping MV2 and MV3 hits separate.
+
+3. **Bug 3** (`cli.ts`): Added `getOraclePath()` helper that returns `packages/seance/fixtures/<scenario>.mv2-oracle.json` as default; if `--recorded` not given and default path exists, it loads from there; never falls back silently to empty array.
+
+4. **Bug 4** (`compare.ts`): Uses `probe.expected` from scenario instead of hard-coding via `probe.name === 'tracker pixel'`.
+
+5. **Bug 5** (`compare.ts`): Added `asExpected` boolean per probe (`mv3 === expected`) and top-level verdict is `MATCH` only if `allMatch && allAsExpected`.
+
+6. **Bug 6** (`resurrect/package.json`): Changed `workspace:../x` deps to `*`.
+EXIT 0

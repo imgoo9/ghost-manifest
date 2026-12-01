@@ -23,10 +23,10 @@
 - Pattern: real user pain + one memorable visual twist + Kiro features each with a concrete job.
 
 ## Kiro CLI on this box
-- kiro-cli 3.7.1 installed to ~/.local/bin (official installer cli.kiro.dev/install, saved at tools/kiro-install.sh).
+- kiro-cli 3.7.1 installed to ~/.local/bin (official installer cli.kiro.dev/install).
 - CLI V3 = same harness as IDE: steering, custom agents, hooks, MCP, powers, `/spec new` (requirements → design → tasks),
   `--no-interactive`, `--trust-tools`. PBT "correctness" feature is IDE-only per kiro.dev/docs/specs.
-- Login: `kiro-cli login --social github --use-device-flow` → device URL + code (see notes/kiro-login-current.txt).
+- Login: `kiro-cli login --social github --use-device-flow` (device flow).
 
 ## MV2 → MV3
 - Chrome 138 (2025-07-24) disabled MV2 for all users; ExtensionManifestV2Availability exception gone in Chrome 139;

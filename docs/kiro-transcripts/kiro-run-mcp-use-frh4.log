@@ -1,0 +1,20 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] @ghost-manifest/resurrect
+[tool] status: InProgress
+[tool] status: Completed
+**Resurrection complete** for `fake-request-header`. 
+
+**Needs-agent items:**
+- ✅ `webRequest` → `declarativeNetRequest` rule conversion (1 rule generated)
+- ⚠️ Persistent background page → service worker migration needed
+- ⚠️ `browser_action` → `action` API update required
+- ⚠️ `chrome.extension.getBackgroundPage()` calls need refactoring
+- ⚠️ CSP adjustments for inline scripts may be needed
+EXIT 0

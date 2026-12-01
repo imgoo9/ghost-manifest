@@ -1,0 +1,12 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I need to use the MCP tools for the ghost-manifest project, but I don't see any MCP tools loaded in my available tools list. The tools I have access to are general-purpose (read_file, execute_bash, etc.) but not the specific ghost-manifest MCP tools like "resurrect".
+
+To use the ghost-manifest MCP server, I would need to:
+1. Load the appropriate tool resource from the catalog (something like `tool::ghost-manifest::resurrect`)
+2. Or have the MCP server already configured and available
+
+Since the MCP tools aren't available in my current toolset, I cannot execute the resurrect call as requested. The workspace appears to be set up for the ghost-manifest project, but the MCP server integration isn't active in this session.
+
+Would you like me to first explore the workspace structure to understand how the MCP server is configured, or do you have instructions on how to access the ghost-manifest MCP tools?
+EXIT 0

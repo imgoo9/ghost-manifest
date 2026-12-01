@@ -1,0 +1,726 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+
+
+
+[tool] Run autopsy tests
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Failed: Read File
+[tool] status: Failed: Run autopsy tests
+
+
+
+[tool] Find tasks.md files
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run autopsy tests after fix
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+Now implement task 2.4 - path resolver:
+[tool] Check if path-resolver exists
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Check path-resolver tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Run path-resolver tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Check pipeline and rules files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Check pipeline and rules files
+
+
+
+[tool] Check src structure
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+Now implementing task 3.1 - manifest parser:
+[tool] Create pipeline directory
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run manifest-parser tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+Now implementing task 3.2 - manifest rules:
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run manifest-rules tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run script-discovery tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run ast-analyzer tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run ast-analyzer tests
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run ast-analyzer tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run web-request-rules tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run web-request-rules tests
+
+
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run web-request-rules tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run web-request-rules tests
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run web-request-rules tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+Now implementing task 7 - deprecated API rules:
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run deprecated-api-rules tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run deprecated-api-rules tests
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run deprecated-api-rules tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run deprecated-api-rules tests
+
+
+
+[tool] Debug AST chain
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run deprecated-api-rules tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run deprecated-api-rules tests
+
+
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run deprecated-api-rules tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+Now implementing task 8 - service worker incompatibility rules:
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run service-worker-rules tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+Now implementing task 9 - migration recipes:
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run migration-recipes tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run migration-recipes tests
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run migration-recipes tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+
+Now implementing task 10 - rule registry and engine:
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+Now implementing task 11 - report generator:
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run report-generator tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run report-generator tests
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run report-generator tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+Now implementing task 12 - main analyzer:
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run all autopsy tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+Now implementing task 13 - CLI:
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+Now implementing task 14 - specimen-based acceptance tests:
+
+
+[tool] Check specimens directory
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Check PixelBlock structure
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Create specimens test directory
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Check fake-request-header structure
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Run specimen tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run specimen tests
+
+
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run specimen tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run specimen tests
+
+
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run specimen tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run specimen tests
+
+
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Run specimen tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run specimen tests
+
+
+
+[tool] Debug analyze output
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Debug via vitest
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+Let me add a debug test to see what metadata is being captured:
+[tool] Create debug test
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Debug with actual assertion
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Debug with actual assertion
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Debug with actual assertion
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Debug return behaviors
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Debug return behaviors
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+
+
+
+[tool] Test return behaviors fix
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Test return behaviors fix
+
+
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+EXIT 124

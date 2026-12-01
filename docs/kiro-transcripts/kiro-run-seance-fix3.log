@@ -1,0 +1,66 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Create tests directory for seance package
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] write_file
+[tool] status: Failed: write_file: Tool "write_file" is not available.
+[tool] write_file
+[tool] status: Failed: write_file: Tool "write_file" is not available.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run vitest tests for seance package
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Tests green.
+
+Fixed:
+1. `firefoxShim` now returns `extDir` (not `tempDir`) and uses `fs.cpSync(..., {recursive: true})`
+2. `browsers.ts` now throws on `installExtension` failure instead of swallowing
+3. Added cleanup in `cli.ts` finally block for shim temp dir
+4. Unit tests added verifying shim returns correct dir with patched manifest and leaves source unchanged
+
+Run: `npx vitest run packages/seance` — all 9 tests pass.
+EXIT 0

@@ -1,0 +1,639 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll analyze the issue and fix the pipeline to never emit rules with empty conditions, while keeping PixelBlock's 2-rule output unchanged.
+
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now let me read the relevant source files:
+
+[tool] list_dir
+[tool] status: Failed: list_dir: Tool "list_dir" is not available.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Failed: Read File
+[tool] List packages directory
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Failed: Read File
+[tool] status: Failed: Read File
+[tool] status: Completed
+[tool] Find TypeScript files in packages
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List dnr-converter directory
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List src directories
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+Now let me check the autopsy rules for web-request to understand how it detects listeners:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] List autopsy rules files
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now let me look at the tests to understand the expected behavior:
+
+[tool] Find test files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+Now let me run the tests to see the current state:
+
+[tool] Run vitest to see current state
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Good, tests pass. Now let me check what the fake-request-header resurrection looks like:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+I see the issue. The fake-request-header's `onBeforeSendHeaders` listener with `modifyHeaders` is being detected, but the conditions are empty (`[]`). The listener metadata shows:
+- `eventName: "onBeforeSendHeaders"`
+- `returnBehaviors: ["modifyHeaders"]`
+- `conditions: []` (empty!)
+
+But looking at the actual code in `events.js`, it modifies `requestHeaders` at runtime based on user-configured policy data. The `convertListener` function should detect this as `modifyHeaders` with dynamic classification and emit a `needsAgent` item instead of a rule with an empty condition.
+
+Let me check the current `convertListener` logic more carefully:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+I see the problem. The `convertListener` function checks for `hasModifyHeaders` and `hasDynamicClassification` (which looks for `headerContains` with specific headers), but it's missing the case where there's `modifyHeaders` but no conditions at all. In that case, it falls through to the loop and creates a rule with an empty condition.
+
+The fix needs to:
+1. Detect when there's `modifyHeaders` but no structural conditions (no `headerContains`, no `resourceType`, etc.) - this means runtime header rewrite
+2. Never emit a rule with an empty `condition` object
+3. For the fake-request-header case: emit a `needsAgent` item with the reason 'runtime header rewrite -> chrome.declarativeNetRequest.updateDynamicRules with modifyHeaders'
+
+Let me also check what PixelBlock produces to ensure we keep it unchanged:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Good. PixelBlock has 2 rules with non-empty conditions. Now let me understand the fix:
+
+1. In `convertListener`, when `modifyHeaders` is detected but there are no meaningful conditions (empty `conditions` array or no structural conditions), emit a `needsAgent` item instead of a rule.
+
+2. Add a fast-check property: `convertListener` should never return a rule whose `condition` is empty (empty object `{}`).
+
+3. Keep PixelBlock output unchanged (2 rules).
+
+Let me now implement the fix:
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now let me also check that the logic doesn't break PixelBlock. PixelBlock's listener has `onBeforeRequest` (not `onBeforeSendHeaders`), and it doesn't have `modifyHeaders` in returnBehaviors - it has `cancel`. So it should not trigger the modifyHeaders path.
+
+Let me rebuild and test:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+Good, the fake-request-header now has a `needsAgent` item. But there's still an empty condition in rules.json. That means the second webRequest listener (in policy.js) is being converted. Let me check its metadata:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+I see - the policy.js listener has `urls: [policy.pattern]` where `policy.pattern` is a variable, so it's extracted as `null`. It has `returnBehaviors: []` (empty) and `conditions: []`.
+
+The issue is that the resurrect CLI processes ALL findings with `WEB_REQUEST_BLOCKING_LISTENER` rule and calls `convertListener` on each. The policy.js listener has empty returnBehaviors and conditions, so it falls through to the loop and creates a rule with empty condition.
+
+The resurrect CLI should filter out listeners where `convertListener` returns no rules. Let me check the resurrect CLI logic:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The issue is in the resurrect CLI - it collects rules from all listeners without checking if `rules.length === 0`. The fix should be in the resurrect CLI to not write rules.json if there are no rules, OR to skip listeners where `convertListener` returns no rules.
+
+Actually, looking more closely at the logic - when `convertListener` returns `{ rules: [], needsAgent: [...] }`, the resurrect CLI still writes the rules array (which is empty). Then the empty rules array is renumbered and written.
+
+The fix should be:
+1. In resurrect CLI: skip writing rules.json if no rules were generated
+2. OR write rules.json only if `allRules.length > 0`
+
+But wait - the user said "keep PixelBlock output unchanged (2 rules; its test must stay green)". Let me check if PixelBlock's test still passes:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+PixelBlock still has 2 rules with proper conditions. Good. Now let me fix the fake-request-header case. The issue is that:
+
+1. The policy.js listener has empty `urlPatterns: [null]` and empty `returnBehaviors: []` - it's just a dummy listener for validation
+2. This listener shouldn't produce any rules because it has no structural conditions and no return behaviors
+
+Let me also fix the resurrect CLI to not write an empty rules.json:
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now let me also rebuild and test:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+Type error. Let me check the types:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The types in resurrect are local definitions. Let me fix the type error:
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Still getting a rule with empty condition. Let me check the dnr-converter more carefully. The issue is that the policy.js listener has `urlPatterns: [null]` - the `null` is being treated as a valid URL pattern. Let me trace through the convertListener logic:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+I see the issue now. Looking at the convertListener function:
+
+1. When `hasModifyHeaders` is false (which is the case for policy.js listener since it has `returnBehaviors: []`), it skips the `if (hasModifyHeaders)` block entirely
+2. It then enters the `for (let i = 0; i < meta.urlPatterns.length; i++)` loop
+3. For policy.js, `urlPatterns: [null]`, so it processes `null` as the pattern
+4. `convertMatchPattern(null)` likely returns `{ urlFilter: null }` or similar
+5. The `conditions` object gets `urlFilter` set, but if there are no other conditions, `resourceTypes` is never set
+6. Result: `{ condition: { urlFilter: null } }` or similar
+
+Wait, let me check the actual output more carefully. The output shows `condition: {}` which means `urlFilter` is also missing. Let me trace through more carefully:
+
+Looking at the code:
+- `urlPatterns: [null]`
+- `convertMatchPattern(null)` - this will fail or return empty
+
+Let me check what `convertMatchPattern` does with null:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+So `convertMatchPattern(null)` returns `{ urlFilter: null }`. Now let me check what happens in the loop:
+
+```typescript
+conditions.urlFilter = patternInfo.urlFilter;  // This sets conditions.urlFilter = null
+```
+
+But then later, the rule is created with this condition. Let me check if `null` is being filtered out or if the output is actually showing an empty object.
+
+Let me actually test with the real data:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Interesting! The condition has `urlFilter: null`. But the output file shows `condition: {}`. Let me check if there's a JSON serialization issue or if something is filtering it out.
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Hmm, `null` should serialize as `null`. Let me check the actual output file again more carefully:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The output is `condition: {}` (empty object), not `condition: { urlFilter: null }`. Something is filtering out the `null` values. Let me check if there's any post-processing:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Let me check the writeJsonFile function:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The `writeJsonFile` just does `JSON.stringify(data, null, 2)`. So `null` should be preserved. Let me check if the rule object is being modified somewhere:
+
+Wait, let me re-read the user's request. They said the current output is:
+
+```json
+[{id:1,action:{type:'allow'},condition:{}}]
+```
+
+So the condition IS an empty object `{}`. This means something is filtering out the `null` values during serialization. But `JSON.stringify` shouldn't do that.
+
+Let me check if there's a `toJSON` method or something on the DNRRule type:
+
+Actually wait - let me re-run the resurrect on a fresh directory to make sure I'm seeing the latest code:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Still getting `condition: {}`. Let me trace through more carefully. Let me add some debugging:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+So the rule object DOES have `urlFilter: null`. But when written via `writeJsonFile`, it becomes `{}`. Let me check if `JSON.stringify` with the resurrect CLI's usage is different:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Hmm, `JSON.stringify` should produce `urlFilter: null`. Let me check if the renumbering step is modifying the rules:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+That's still correct. Let me check if there's a TypeScript compilation issue - maybe the dist files aren't up to date:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The dist files are correct. Let me check if there's something in the resurrect CLI that's modifying the rules:
+
+Actually wait - let me re-read the resurrect CLI more carefully. The issue might be in how the rules are being written:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Let me check the resurrect CLI's dist file:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The JavaScript looks correct. It just does `JSON.stringify(data, null, 2)`. Let me actually run the resurrect CLI directly with some debugging:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+Module resolution issue. Let me use tsx instead:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+There it is! The second listener (policy.js) produces a rule with an empty condition `{}`. The first listener (events.js) correctly produces 0 rules and 1 needsAgent. 
+
+The policy.js listener has `conditions: []` but the loop creates a rule with `condition: { urlFilter: null }` and then when that's serialized, somehow it becomes `{}`.
+
+Wait, the output shows `Rule conditions: [ '{}' ]` which is the string `'{}'` - this means the condition is an empty object after JSON.stringify. Let me check what's happening:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+That's strange. Let me look at the actual output more carefully. The test shows `Rule conditions: [ '{}' ]` - that's the JSON representation of an empty object. But earlier when I tested with the same input, I got `{ urlFilter: null }`.
+
+Let me check if there's something different about how the resurrect CLI is running vs my direct test:
+
+Actually wait - I think I see the issue now. Looking at my test output:
+```
+Processing listener: onBeforeSendHeaders conditions: []
+Rules: 1 needsAgent: 0
+Rule conditions: [ '{}' ]
+```
+
+The second listener has `conditions: []` and produces 1 rule with `condition: {}`. Let me trace through the convertListener logic for this case:
+
+1. `returnBehaviors: []` - no `modifyHeaders`, so skip the `if (hasModifyHeaders)` block
+2. Loop over `urlPatterns: [null]`:
+   - `urlPattern = null`
+   - `convertMatchPattern(null)` returns `{ urlFilter: null }`
+   - `conditions.urlFilter = null`
+   - No other conditions to process
+   - `action = { type: 'allow' }` (default)
+   - Rule created with `condition: { urlFilter: null }`
+
+But then the output shows `condition: {}`. This means something is removing the `null` property.
+
+OH WAIT! I think I see it now. In the test output, it says `Rule conditions: [ '{}' ]`. This is calling `JSON.stringify()` on the condition. But the actual rule being created might have `urlFilter: undefined` or something else.
+
+Let me add more debugging:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Found it! The `urlFilter` property exists (`Object.keys` shows it), but its value is `undefined`, not `null`. And `JSON.stringify` omits `undefined` properties.
+
+So the issue is that `convertMatchPattern` returns `{ urlFilter: undefined }` instead of `{ urlFilter: null }` when given `null`. Let me check:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`convertMatchPattern(null)` returns `{ urlFilter: null }`. So something is happening after that. Let me trace through the loop:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+I see. The code does:
+```typescript
+conditions.urlFilter = patternInfo.urlFilter;  // This sets it to null
+```
+
+Then creates the rule with `condition: conditions`. The `null` should be preserved.
+
+But my test showed `urlFilter: undefined`. Let me check if there's a `toJSON` or similar on the object:
+
+Actually wait - I think I found it! Look at my test output again:
+```
+Condition urlFilter: undefined
+Condition urlFilter is null: false
+```
+
+So the value is `undefined`, not `null`. But `convertMatchPattern(null)` returns `{ urlFilter: null }`. Something must be overwriting it or setting it to `undefined`.
+
+Let me trace through the loop more carefully. The `patternInfo` comes from `convertMatchPattern(urlPattern)` where `urlPattern = null`. Let me check if `convertMatchPattern` handles `null` correctly:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+So setting `urlFilter = null` works. Let me check if the issue is in the condition processing loop that might be overwriting it:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+I see! There's a condition processing loop that processes `urlNotContains` and `headerContains`. But for `conditions: []`, this loop doesn't do anything.
+
+Let me look at the `convertMatchPattern` function more closely:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+I see! When `pattern` is `null`, `pattern.split('://')` will throw an error because `null` doesn't have a `split` method. Let me check:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+Right, so `convertMatchPattern(null)` would throw. But my test showed it returning `{ urlFilter: null }`. Let me check the actual implementation:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+There's a `try...catch` block! When `pattern.split('://')` throws, it catches and returns `{ urlFilter: pattern }`. So when `pattern` is `null`, it returns `{ urlFilter: null }`.
+
+So the flow is:
+1. `urlPattern = null`
+2. `convertMatchPattern(null)` throws in `try` block, catches, returns `{ urlFilter: null }`
+3. `conditions.urlFilter = null`
+
+But then why is `urlFilter` ending up as `undefined` in my test? Let me add more debugging to trace the actual code path:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+AH HA! `convertMatchPattern(undefined)` returns `{ urlFilter: undefined }` (actually, it returns `{}` because `undefined` is not a string, so the `try` block fails differently).
+
+Let me check what `pattern.split('://')` does with `undefined`:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+OK so both `null` and `undefined` throw. The `catch` returns `{ urlFilter: pattern }`. For `null`, that's `{ urlFilter: null }`. For `undefined`, that's `{ urlFilter: undefined }`.
+
+So the question is: is `urlPattern` `null` or `undefined`? Let me check what the metadata actually contains:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The second listener has `urlPatterns: [null]`. So `urlPattern` is `null`, not `undefined`. But `convertMatchPattern(null)` returns `{ urlFilter: null }`, which should serialize correctly.
+
+Let me add more debugging to the actual code path:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+THERE IT IS! The `urlPattern` is showing as `undefined` in the loop, not `null`. This means the array `[null]` is being transformed somehow.
+
+Wait, that's strange. Let me check the actual array:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+So `null` should iterate as `null`. But my test shows `undefined`. Let me check if the issue is with how the metadata is being passed:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now I see! The `urlPatterns` in the autopsy metadata is `[undefined]`, not `[null]`. The issue is that the autopsy code is extracting `null` from the manifest filter, but when it's stored in the metadata, it becomes `undefined`.
+
+Let me check the autopsy code:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+I see! The code does `metadata.urlPatterns = urlsProp.value.elements.map((e: any) => e.value)`. If the element is `null`, `e.value` should be `null`. But the output shows `undefined`.
+
+Let me check the AST structure. The policy.js code has:
+```javascript
+chrome.webRequest.onBeforeSendHeaders.addListener(
+  dummy,
+  { urls: [policy.pattern] },
+  ["blocking", "requestHeaders"]
+);
+```
+
+Here, `policy.pattern` is a variable reference, not a literal. So when parsing, the AST node for `policy.pattern` is a `MemberExpression` or `Identifier`, not a `Literal`. In that case, `e.value` would be `undefined` because non-literal nodes don't have a `value` property.
+
+So the issue is that the autopsy code extracts `urlPatterns` from the AST, and when the URL pattern is a variable reference (not a literal), `e.value` is `undefined`.
+
+The fix should be in the `convertListener` function to handle `undefined` URL patterns by skipping them or emitting a `needsAgent` item. Since the fake-request-header's policy.js uses a variable `policy.pattern`, it's dynamic and can't be converted to a static DNR rule.
+
+Let me fix the `convertListener` function to handle `undefined` urlPatterns:
+
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now let me rebuild and test:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+No rules.json file - which is correct since we're skipping the undefined urlPatterns. Let me check the needs-agent.json:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Now let me verify PixelBlock still works:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+PixelBlock still has 2 rules with proper conditions. Now let me run the tests:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All tests pass. Now let me add the fast-check property as requested:
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now let me run the tests again to make sure the fast-check property works:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now let me run all tests to make sure everything still works:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All tests pass including the new fast-check property. Let me also verify the resurrect output is correct:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The fake-request-header now correctly:
+1. No longer produces a rules.json (because all listeners have runtime-computed patterns)
+2. Produces needs-agent.json with 3 reasons:
+   - `multiple background scripts` (from manifest conversion)
+   - `runtime header rewrite -> chrome.declarativeNetRequest.updateDynamicRules with modifyHeaders` (events.js with modifyHeaders)
+   - `runtime URL pattern -> needs dynamic rule creation` (policy.js with undefined urlPattern)
+
+PixelBlock still has 2 rules with proper conditions as verified earlier.
+
+Let me also clean up the resurrect dist file by rebuilding:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Let me run the tests one final time to ensure everything is green:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 452 tests pass (including the new fast-check property test).
+
+## Summary
+
+Fixed the pipeline to never emit rules with empty conditions:
+
+1. **In `convertListener` (dnr-converter/src/index.ts)**:
+   - Added check for `modifyHeaders` with no structural conditions → emit `needsAgent` item with reason `'runtime header rewrite -> chrome.declarativeNetRequest.updateDynamicRules with modifyHeaders'`
+   - Added check for `null`/`undefined` urlPatterns → emit `needsAgent` item with reason `'runtime URL pattern -> needs dynamic rule creation'`
+   - Skip emitting rules when these conditions are met
+
+2. **In `resurrect` CLI**:
+   - Only write `rules.json` if `allRules.length > 0`
+
+3. **Fast-check property added**:
+   - Added property test: `convertListener` never returns a rule whose condition is empty
+
+PixelBlock output unchanged (2 rules with proper conditions). All 452 tests pass.
+EXIT 0

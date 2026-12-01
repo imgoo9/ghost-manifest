@@ -2,7 +2,7 @@
 
 Format: screen recording + voice-over (English). 1920×1080. Captions burned in.
 Assets to capture (all reproducible on the box): graveyard UI (apps/graveyard), terminal runs, Kiro CLI transcripts
-(notes/), séance reports. A real split-screen of the two headless browsers needs a headed run; if that is not possible,
+(docs/kiro-transcripts/), séance reports. A real split-screen of the two headless browsers needs a headed run; if that is not possible,
 show screenshots captured by puppeteer from each browser plus the live proxy hit log (say so on screen: "headless capture").
 
 | Time | Picture | Voice-over |

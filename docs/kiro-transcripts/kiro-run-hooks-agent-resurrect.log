@@ -1,0 +1,213 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll implement the three hooks, the necromancer agent, and the resurrect CLI with tests.
+
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Failed: Read File
+[tool] list_dir
+[tool] status: Failed: list_dir: Tool "list_dir" is not available.
+[tool] List .kiro directory structure
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] list_dir
+[tool] status: Failed: list_dir: Tool "list_dir" is not available.
+[tool] List hooks and steering directories
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] list_dir
+[tool] status: Failed: list_dir: Tool "list_dir" is not available.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] List packages directory
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] list_dir
+[tool] status: Failed: list_dir: Tool "list_dir" is not available.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List autopsy and dnr-converter packages
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] List specimens directory
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List PixelBlock specimen structure
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Create resurrect package and scripts directories
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] write_file
+[tool] status: Failed: write_file: Tool "write_file" is not available.
+[tool] Create test-on-save.json hook
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run vitest on packages
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I need to install json5 or use native JSON.parse instead. Let me fix the CLI to use native JSON parsing (the manifests should be valid JSON):
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The CLI is not receiving arguments correctly. Let me fix the test:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+The issue is that the CLI has a hardcoded argument check. Let me fix the CLI to use a different argument parsing approach:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Tests pass for resurrect. Now let me run all tests to make sure everything is green:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 230 tests pass. Now let me verify all the files were created correctly:
+
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All done. Summary:
+
+**A. Hooks created in `.kiro/hooks/`:**
+1. `test-on-save.json` - runs `npx vitest run --reporter=dot --changed` on TS file saves
+2. `guard-specimens.json` - runs `node scripts/guard-specimens.mjs` on write tools to block `specimens/`
+3. `seance-on-stop.json` - runs `node scripts/seance-gate.mjs` on session stop
+
+**Scripts in `scripts/`:**
+- `guard-specimens.mjs` - exits with code 2 if path is under `specimens/`
+- `seance-gate.mjs` - runs seance tests if package exists (gracefully handles missing directory)
+
+**B. Necromancer agent in `.kiro/agents/necromancer.json`** - prompts port MV2→MV3, creates `resurrected/<name>/` with converted files + `PORT_NOTES.md`
+
+**C. `packages/resurrect/src/cli.ts`** - runs `resurrect <specimenDir> --out <outputDir>`, copies specimen, writes MV3 manifest, `rules.json`, `autopsy.json`, `needs-agent.json`
+
+**Test in `packages/resurrect/test/cli.test.ts`** - validates output, passes. All 230 tests green.
+EXIT 0

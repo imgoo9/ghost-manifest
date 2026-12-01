@@ -1,0 +1,23 @@
+I'll read the existing documentation and create the steering docs as requested.
+[tool] Reading PLAN.md:1, RESEARCH.md:1, IDEAS.md:1
+[tool] status: Completed
+Now I'll create the four steering documents in `.kiro/steering/`:
+[tool] Creating product.md
+[tool] Creating tech.md
+[tool] Creating structure.md
+[tool] Creating mv3-rules.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Done. Created four steering documents in `.kiro/steering/`:
+
+- **product.md** — Users (extension devs hit by MV2 purge, Kiro users), problem (44,537 extensions killed, no tool proves behaviour match), 30-second demo (tombstone → autopsy → resurrection → séance split-screen), judging criteria optimized for Kiro depth + innovation + impact.
+
+- **tech.md** — Node 24 + TypeScript ESM, vitest + fast-check, acorn (AST), puppeteer (Chrome/Firefox), @modelcontextprotocol/sdk (MCP server), vanilla TS + Vite (UI), no paid services, everything local.
+
+- **structure.md** — Monorepo layout: packages/autopsy, dnr-converter, seance, mcp-server; apps/graveyard-ui; power/ (Kiro Power package); specimens/ (read-only corpses); .kiro/ (steering, specs, hooks).
+
+- **mv3-rules.md** — Precise checklist: manifest_version, background → service worker, browser_action/page_action → action, webRequestBlocking → declarativeNetRequest, getBackgroundPage removal, executeScript → chrome.scripting, host_permissions split, CSP object form + no unsafe-eval/remote code, web_accessible_resources object form, service worker restrictions (no DOM/localStorage/XMLHttpRequest). Each rule cites developer.chrome.com migration doc URLs. UNVERIFIED section for untested edge cases (DNR rule limits in practice, BiDi stability, service worker lifecycle).
+
+Front-matter: `inclusion: always` on product/tech/structure; `inclusion: fileMatch` with `fileMatchPattern: packages/autopsy/**,packages/dnr-converter/**` on mv3-rules.md.

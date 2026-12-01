@@ -1,0 +1,31 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Tool Call
+[tool] status: Failed: Tool Call
+[tool] Tool Call
+[tool] status: Failed: Tool Call
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] @ghost-manifest/autopsy
+[tool] status: InProgress
+[tool] @ghost-manifest/resurrect
+[tool] status: InProgress
+[tool] @ghost-manifest/list_mv3_rules
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Failed: @ghost-manifest/list_mv3_rules
+[tool] status: Failed: @ghost-manifest/resurrect
+Autopsy complete. Resurrect failed due to missing CLI path (packages/packages/ double dir). Listing what needs manual/agent porting per MV3 rules:
+
+1. **Manifest version**: bump from 2 → 3
+2. **Background**: convert scripts to service worker (datastore.js, policy.js, events.js → sw.js)
+3. **webRequestBlocking → declarativeNetRequest**: replace blocking onBeforeSendHeaders listeners with DNR rules
+4. **API updates**: replace `chrome.extension.sendMessage/onMessage` with `chrome.runtime`
+5. **localStorage → chrome.storage.local**: replace all localStorage calls
+EXIT 0
