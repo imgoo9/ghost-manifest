@@ -184,8 +184,8 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - Write integration tests that run full analysis on simple test extensions
     - _Requirements: 9.1-9.4_
 
-- [ ] 13. Implement CLI
-  - [~] 13.1 Create CLI entry point in src/cli.ts
+- [x] 13. Implement CLI
+  - [x] 13.1 Create CLI entry point in src/cli.ts
     - Write parseArgs function for argument parsing (no external CLI framework)
     - Accept positional argument for extension directory path
     - Accept --json flag (default behavior)
@@ -201,8 +201,8 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - Write CLI integration tests using child_process to spawn CLI
     - _Requirements: 8.1-8.9_
 
-- [ ] 14. Implement specimen-based acceptance tests
-  - [~] 14.1 Create PixelBlock specimen tests in src/__tests__/specimens/pixelblock.test.ts
+- [x] 14. Implement specimen-based acceptance tests
+  - [x] 14.1 Create PixelBlock specimen tests in src/__tests__/specimens/pixelblock.test.ts
     - Test analyzeExtension against specimens/PixelBlock
     - Assert MANIFEST_VERSION finding present
     - Assert BACKGROUND_SCRIPTS finding present
@@ -229,8 +229,8 @@ This plan breaks down the autopsy static analyzer implementation into discrete, 
     - Assert DEPRECATED_EXTENSION_API finding in datastore.js for sendMessage
     - _Requirements: 10.12-10.21_
 
-- [ ] 15. Implement property-based tests
-  - [~] 15.1 Create fast-check arbitraries in src/__tests__/properties/arbitraries.ts
+- [x] 15. Implement property-based tests
+  - [x] 15.1 Create fast-check arbitraries in src/__tests__/properties/arbitraries.ts
     - Write arbitraryExtension generator for random extension configurations
     - Generate random manifest structures with valid and invalid fields
     - Generate random JavaScript code snippets with Chrome API calls

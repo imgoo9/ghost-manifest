@@ -1,5 +1,5 @@
 import type { RuleContext } from '../types';
-import { RULE_REGISTRY, getManifestRules, getScriptRules } from '../rules/registry';
+import { getManifestRules, getScriptRules } from '../rules/registry';
 
 /**
  * Apply all manifest-scoped rules
@@ -27,7 +27,7 @@ export function applyScriptRules(
   const scriptRules = getScriptRules();
   for (const rule of scriptRules) {
     try {
-      rule.detector(context, ast, filePath);
+      (rule.detector as (context: RuleContext, ast: any, filePath?: string) => void)(context, ast, filePath);
     } catch (e) {
       // Continue with other rules if one fails
       console.warn(`Rule ${rule.id} failed for ${filePath}:`, e);

@@ -1,18 +1,16 @@
 import * as walk from 'acorn-walk';
-import type { RuleContext, Finding, FindingMetadata } from '../types';
-import { resolveMemberChain, isChromeAPICall } from '../utils/ast-helpers';
+import type { RuleContext } from '../types';
+import { resolveMemberChain } from '../utils/ast-helpers';
 
 // chrome.extension methods deprecated in MV3
-const DEPRECATED_EXTENSION_METHODS = [
+const DEPRECATED_EXTENSION_METHODS: string[] = [
   'getBackgroundPage', 'getURL', 'sendMessage', 'onMessage',
   'sendRequest', 'onRequest', 'getManifest', 'getExtensionTabs',
   'getTab', 'getTabIds', 'getAllWindowSettings'
 ];
 
 // chrome.tabs methods deprecated in MV3
-const DEPRECATED_TABS_METHODS = [
-  'executeScript', 'insertCSS'
-];
+// (not currently used, but kept for reference)
 
 /**
  * Detect chrome.extension.* API calls
@@ -31,20 +29,22 @@ export function detectDeprecatedExtensionAPI(
       if (!chain || chain.length < 3) return;
       
       // Check chrome.extension.method (3-level chain)
-      if (chain[0] === 'chrome' && chain[1] === 'extension' && chain.length >= 3 && DEPRECATED_EXTENSION_METHODS.includes(chain[2])) {
-        const apiName = chain[2];
-        apiOccurrences.set(apiName, (apiOccurrences.get(apiName) || 0) + 1);
-        
-        findings.push({
-          ruleId: 'DEPRECATED_EXTENSION_API',
-          severity: 'wound',
-          file: filePath,
-          line: node.loc?.start.line || 1,
-          snippet: `chrome.extension.${apiName}(...)`,
-          explanation: `chrome.extension.${apiName} is deprecated in MV3. Use chrome.runtime instead.`,
-          fixRecipe: `Replace chrome.extension.${apiName} with chrome.runtime.${apiName === 'getURL' ? 'getURL' : (apiName === 'sendMessage' ? 'sendMessage' : apiName)}`,
-          metadata: { apiName, occurrences: apiOccurrences.get(apiName) }
-        });
+      if (chain[0] === 'chrome' && chain[1] === 'extension' && chain.length >= 3) {
+        const apiName = String(chain[2]);
+        if (DEPRECATED_EXTENSION_METHODS.includes(apiName)) {
+          apiOccurrences.set(apiName, (apiOccurrences.get(apiName) || 0) + 1);
+          
+          findings.push({
+            ruleId: 'DEPRECATED_EXTENSION_API',
+            severity: 'wound',
+            file: filePath,
+            line: node.loc?.start.line || 1,
+            snippet: `chrome.extension.${apiName}(...)`,
+            explanation: `chrome.extension.${apiName} is deprecated in MV3. Use chrome.runtime instead.`,
+            fixRecipe: `Replace chrome.extension.${apiName} with chrome.runtime.${apiName === 'getURL' ? 'getURL' : (apiName === 'sendMessage' ? 'sendMessage' : apiName)}`,
+            metadata: { apiName: apiName, occurrences: apiOccurrences.get(apiName) || 0 }
+          });
+        }
       }
     }
   });

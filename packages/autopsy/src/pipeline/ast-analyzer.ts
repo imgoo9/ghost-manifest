@@ -38,7 +38,7 @@ export function parseScript(
     }) as acorn.Program;
     return ast;
   } catch (e) {
-    const error = e as acorn.ParseError;
+    const error = e as any;
     const line = error.loc?.line || 1;
     const column = error.loc?.column || 0;
     
@@ -47,10 +47,10 @@ export function parseScript(
       severity: 'fatal',
       file: filePath,
       line,
-      snippet: `Parse error at line ${line}, column ${column}: ${error.message}`,
-      explanation: `Syntax error in ${filePath}: ${error.message}`,
+      snippet: `Parse error at line ${line}, column ${column}: ${String(error.message)}`,
+      explanation: `Syntax error in ${filePath}: ${String(error.message)}`,
       fixRecipe: 'Fix the JavaScript syntax error in the script file.',
-      metadata: { errorMessage: error.message }
+      metadata: { errorMessage: String(error.message) ?? String(error) }
     });
     return null;
   }

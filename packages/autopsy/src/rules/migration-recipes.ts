@@ -84,22 +84,20 @@ export function loadMigrationRules(steeringDir: string): Map<string, MigrationRu
     try {
       const content = fs.readFileSync(mdPath, 'utf-8');
       // Simple markdown parsing - extract sections between ## headers
-      const sectionRegex = /^##\s+(.+)$/gm;
-      let match;
       let currentSection = '';
       
       const lines = content.split('\n');
       for (const line of lines) {
         const headerMatch = line.match(/^##\s+(.+)$/);
         if (headerMatch) {
-          currentSection = headerMatch[1].trim();
+          currentSection = headerMatch[1]?.trim() ?? '';
         } else if (currentSection && line.startsWith('```')) {
           // Code block - could extract mv2/mv3 snippets
-          const langMatch = line.match(/```(\w+)?/);
-          if (langMatch) {
-            const lang = langMatch[1] || '';
-            // Read until closing ```
-          }
+          // const langMatch = line.match(/```(\w+)?/);
+          // if (langMatch) {
+          //   const lang = langMatch[1] ?? '';
+          //   // Read until closing ```
+          // }
         }
       }
     } catch (e) {
@@ -110,11 +108,12 @@ export function loadMigrationRules(steeringDir: string): Map<string, MigrationRu
   
   // Populate with fallbacks
   for (const [id, recipe] of Object.entries(FALLBACK_RECIPES)) {
+    const r = recipe as any;
     rules.set(id, {
       sectionName: id,
-      mv2: recipe.mv2,
-      mv3: recipe.mv3,
-      source: recipe.source
+      mv2: r.mv2,
+      mv3: r.mv3,
+      source: r.source
     });
   }
   

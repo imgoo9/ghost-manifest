@@ -55,23 +55,5 @@ export async function analyzeExtension(extensionRoot: string): Promise<AutopsyRe
 // Export types
 export type { AutopsyReport, Finding, Severity, ManifestData } from './types';
 
-// CLI entry point
-if (require.main === module) {
-  const args = process.argv.slice(2);
-  const extensionPath = args[0];
-  
-  if (!extensionPath) {
-    console.error('Usage: node dist/index.js <extension-directory>');
-    process.exit(1);
-  }
-  
-  analyzeExtension(extensionPath)
-    .then(report => {
-      console.log(JSON.stringify(report, null, 2));
-      process.exit(report.summary.fatal > 0 ? 2 : 0);
-    })
-    .catch(err => {
-      console.error('Error:', err.message);
-      process.exit(1);
-    });
-}
+// Re-export formatSummary for CLI
+export { formatSummary } from './pipeline/report-generator';

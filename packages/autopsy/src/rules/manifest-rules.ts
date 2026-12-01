@@ -1,4 +1,4 @@
-import type { RuleContext, Severity, Finding } from '../types';
+import type { RuleContext } from '../types';
 
 export function detectManifestVersion(context: RuleContext): void {
   if (context.manifestData.manifestVersion === 2) {

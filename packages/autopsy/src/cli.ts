@@ -22,6 +22,8 @@ function parseArgs(args: string[]): CliArgs {
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     
+    if (!arg) continue;
+    
     if (arg === '--help' || arg === '-h') {
       result.help = true;
     } else if (arg === '--json') {
@@ -29,7 +31,9 @@ function parseArgs(args: string[]): CliArgs {
     } else if (arg === '--summary') {
       result.summary = true;
     } else if (arg === '--output' || arg === '-o') {
-      result.output = args[++i];
+      if (i + 1 < args.length) {
+        result.output = args[++i];
+      }
     } else if (!arg.startsWith('-')) {
       result.extensionPath = arg;
     }
@@ -118,7 +122,7 @@ export async function main(args: string[] = process.argv.slice(2)): Promise<void
 }
 
 // Run if called directly
-if (require.main === module) {
+if (import.meta.url === `file://${process.argv[1]}`) {
   main().catch(e => {
     console.error('Fatal error:', e);
     process.exit(1);

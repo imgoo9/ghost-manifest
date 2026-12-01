@@ -1,5 +1,4 @@
 import * as fs from 'fs';
-import * as path from 'path';
 
 /**
  * Extracts a snippet of lines around a target line from a file.
@@ -79,7 +78,7 @@ export function extractSnippet(
 
   for (let i = startLine; i <= endLine; i++) {
     const lineNumber = i + 1; // Convert back to 1-indexed
-    const lineContent = lines[i];
+    const lineContent = lines[i] ?? '';
 
     // Format line number with padding
     const formattedLineNumber = String(lineNumber).padStart(maxLineNumberWidth, ' ');

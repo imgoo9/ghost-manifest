@@ -33,7 +33,7 @@ export interface FindingMetadata {
   resourceTypes?: string[];        // e.g. ["image", "xmlhttprequest"]
   extraInfoSpec?: string[];        // e.g. ["blocking", "requestHeaders"]
   returnBehaviors?: string[];      // e.g. ["cancel", "modifyHeaders"]
-  conditions?: string[];           // e.g. ["type === 'image'", "url includes 'tracker'"]
+  conditions?: Array<string | {kind: string; value?: string; header?: string}>;  // e.g. ["conditional", {kind:'resourceType', value:'image'}]
   classification?: string;         // e.g. "dynamic header rewrite"
   
   // For DEPRECATED_EXTENSION_API
@@ -123,7 +123,7 @@ export type RuleDetector = (
 export interface RuleDefinition {
   id: string;           // Unique rule identifier (e.g. "WEB_REQUEST_BLOCKING_LISTENER")
   severity: Severity;   // Impact classification
-  detector: RuleDetector; // Detection function
+  detector: (context: RuleContext, ast?: any, filePath?: string) => void; // Detection function
   scope: 'manifest' | 'script';  // Which pipeline stage applies this rule
 }
 

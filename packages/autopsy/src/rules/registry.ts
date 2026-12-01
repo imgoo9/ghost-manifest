@@ -7,66 +7,66 @@ import * as serviceWorkerRules from './service-worker-rules';
 /**
  * Rule registry containing all detection rules
  */
-export const RULE_REGISTRY: Map<string, RuleDefinition> = new Map([
+export const RULE_REGISTRY = new Map([
   // Manifest rules
   ['MANIFEST_VERSION', {
     id: 'MANIFEST_VERSION',
     severity: 'fatal',
-    detector: manifestRules.detectManifestVersion,
+    detector: manifestRules.detectManifestVersion as (context: RuleContext, ast?: any, filePath?: string) => void,
     scope: 'manifest'
   }],
   ['BACKGROUND_SCRIPTS', {
     id: 'BACKGROUND_SCRIPTS',
     severity: 'fatal',
-    detector: manifestRules.detectBackgroundScripts,
+    detector: manifestRules.detectBackgroundScripts as (context: RuleContext, ast?: any, filePath?: string) => void,
     scope: 'manifest'
   }],
   ['BACKGROUND_PERSISTENT', {
     id: 'BACKGROUND_PERSISTENT',
     severity: 'wound',
-    detector: manifestRules.detectBackgroundPersistent,
+    detector: manifestRules.detectBackgroundPersistent as (context: RuleContext, ast?: any, filePath?: string) => void,
     scope: 'manifest'
   }],
   ['BROWSER_ACTION', {
     id: 'BROWSER_ACTION',
     severity: 'wound',
-    detector: manifestRules.detectBrowserAction,
+    detector: manifestRules.detectBrowserAction as (context: RuleContext, ast?: any, filePath?: string) => void,
     scope: 'manifest'
   }],
   ['PAGE_ACTION', {
     id: 'PAGE_ACTION',
     severity: 'wound',
-    detector: manifestRules.detectPageAction,
+    detector: manifestRules.detectPageAction as (context: RuleContext, ast?: any, filePath?: string) => void,
     scope: 'manifest'
   }],
   ['WEB_REQUEST_BLOCKING', {
     id: 'WEB_REQUEST_BLOCKING',
     severity: 'fatal',
-    detector: manifestRules.detectWebRequestBlocking,
+    detector: manifestRules.detectWebRequestBlocking as (context: RuleContext, ast?: any, filePath?: string) => void,
     scope: 'manifest'
   }],
   ['HOST_PERMISSIONS', {
     id: 'HOST_PERMISSIONS',
     severity: 'wound',
-    detector: manifestRules.detectHostPermissions,
+    detector: manifestRules.detectHostPermissions as (context: RuleContext, ast?: any, filePath?: string) => void,
     scope: 'manifest'
   }],
   ['CSP_STRING_FORMAT', {
     id: 'CSP_STRING_FORMAT',
     severity: 'wound',
-    detector: manifestRules.detectCSPStringFormat,
+    detector: manifestRules.detectCSPStringFormat as (context: RuleContext, ast?: any, filePath?: string) => void,
     scope: 'manifest'
   }],
   ['CSP_UNSAFE_EVAL', {
     id: 'CSP_UNSAFE_EVAL',
     severity: 'fatal',
-    detector: manifestRules.detectCSPUnsafeEval,
+    detector: manifestRules.detectCSPUnsafeEval as (context: RuleContext, ast?: any, filePath?: string) => void,
     scope: 'manifest'
   }],
   ['WEB_ACCESSIBLE_RESOURCES_ARRAY', {
     id: 'WEB_ACCESSIBLE_RESOURCES_ARRAY',
     severity: 'wound',
-    detector: manifestRules.detectWebAccessibleResourcesArray,
+    detector: manifestRules.detectWebAccessibleResourcesArray as (context: RuleContext, ast?: any, filePath?: string) => void,
     scope: 'manifest'
   }],
   
@@ -151,7 +151,7 @@ export const RULE_REGISTRY: Map<string, RuleDefinition> = new Map([
     detector: serviceWorkerRules.detectNewFunctionUsage,
     scope: 'script'
   }]
-]);
+]) as unknown as Map<string, RuleDefinition>;
 
 /**
  * Get all manifest-scoped rules
