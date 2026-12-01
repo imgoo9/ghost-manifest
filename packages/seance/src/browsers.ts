@@ -2,7 +2,7 @@ import puppeteer from 'puppeteer-core';
 
 export const FIREFOX_PATH =
   process.env.SEANCE_FIREFOX ||
-  '/usr/bin/firefox';
+  '/usr/bin/firefox'; // set SEANCE_FIREFOX to use another build (we used Firefox 161)
 const CHROME_PATH = process.env.SEANCE_CHROME || '/usr/bin/google-chrome';
 
 export async function runFirefoxMv2(extDir: string, proxyPort: number): Promise<string[]> {

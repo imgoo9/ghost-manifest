@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join, resolve } from 'path';
 import { execFile } from 'child_process';
 import { promises as fs } from 'fs';
+import { tmpdir } from 'os';
 
 // Determine repo root by walking up until finding package.json with name 'ghost-manifest'
 const __filename = fileURLToPath(import.meta.url);
@@ -151,7 +152,7 @@ export async function handleResurrect(extensionDir: string, outDir: string) {
 
 export async function handleSeance(scenario: string, mv2Dir: string, mv3Dir: string) {
   return new Promise<any>((resolve, reject) => {
-    const tmpOut = '/tmp/seance-report.json';
+    const tmpOut = join(tmpdir(), `seance-report-${process.pid}-${Date.now()}.json`);
     const args = [
       '--scenario', scenario,
       '--mv2', mv2Dir,
