@@ -2,6 +2,7 @@
 
 import { readFileSync, writeFileSync, copyFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
 import { resolve, join, basename } from 'path';
+import { convertListener, convertManifest, DNRRule, NeedsAgentItem, ListenerMetadata } from '../../dnr-converter/dist/index.js';
 
 // Types
 interface ManifestV2 {
@@ -14,13 +15,16 @@ interface ManifestV3 {
   [key: string]: any;
 }
 
+interface AutopsyIssue {
+  rule: string;
+  description: string;
+  files: Array<{ file: string; line: number; code: string }>;
+  metadata?: ListenerMetadata;
+}
+
 interface AutopsyReport {
   manifest_version: number;
-  issues: Array<{
-    rule: string;
-    description: string;
-    files: Array<{ file: string; line: number; code: string }>;
-  }>;
+  issues: AutopsyIssue[];
 }
 
 interface NeedsAgent {
@@ -43,7 +47,7 @@ function copyFile(src: string, dest: string): void {
   copyFileSync(src, dest);
 }
 
-function copyDirectory(src: string, dest: string): void {
+function copyDirectory(src: string, dest: string, excludeJs: boolean = false): void {
   mkdirSync(dest, { recursive: true });
   const entries = readdirSync(src, { withFileTypes: true });
   
@@ -52,78 +56,24 @@ function copyDirectory(src: string, dest: string): void {
     const destPath = join(dest, entry.name);
     
     if (entry.isDirectory()) {
-      copyDirectory(srcPath, destPath);
+      copyDirectory(srcPath, destPath, excludeJs);
     } else {
+      // Skip JS files when PORT_NOTES.md exists, and skip manifest.json (it's already been converted)
+      const skipJs = excludeJs && (entry.name.endsWith('.js') || entry.name.endsWith('.ts'));
+      const skipManifest = entry.name === 'manifest.json';
+      
+      if (skipJs || skipManifest) {
+        continue;
+      }
+      
       copyFile(srcPath, destPath);
     }
   }
 }
 
-function convertManifestV2toV3(manifest: ManifestV2): ManifestV3 {
-  const mv3: ManifestV3 = {
-    manifest_version: 3,
-    name: manifest.name,
-    version: manifest.version,
-    description: manifest.description,
-    permissions: [],
-    host_permissions: []
-  };
-
-  // Split permissions and host_permissions
-  if (manifest.permissions && Array.isArray(manifest.permissions)) {
-    for (const perm of manifest.permissions) {
-      if (typeof perm === 'string' && perm.includes('*')) {
-        mv3.host_permissions.push(perm);
-      } else {
-        mv3.permissions.push(perm);
-      }
-    }
-  }
-
-  // Convert background
-  if (manifest.background) {
-    if (manifest.background.scripts) {
-      mv3.background = {
-        service_worker: manifest.background.scripts[0],
-        type: 'module'
-      };
-    } else if (manifest.background.page) {
-      // Background page requires agent intervention
-      mv3.background = {
-        service_worker: 'background.js'
-      };
-    }
-  }
-
-  // Convert browser_action/page_action to action
-  if (manifest.browser_action) {
-    mv3.action = manifest.browser_action;
-  } else if (manifest.page_action) {
-    mv3.action = manifest.page_action;
-  }
-
-  // Convert web_accessible_resources to object format
-  if (manifest.web_accessible_resources && Array.isArray(manifest.web_accessible_resources)) {
-    mv3.web_accessible_resources = manifest.web_accessible_resources.map((resource: string) => ({
-      resources: [resource],
-      matches: ['<all_urls>']
-    }));
-  }
-
-  // Convert content_scripts
-  if (manifest.content_scripts) {
-    mv3.content_scripts = manifest.content_scripts.map((cs: any) => ({
-      ...cs,
-      run_at: cs.run_at || 'document_end'
-    }));
-  }
-
-  // Keep icons
-  if (manifest.icons) {
-    mv3.icons = manifest.icons;
-  }
-
-  return mv3;
+function convertManifestV2toV3(mv2Manifest: ManifestV2, rulesFile: string): { manifest: ManifestV3, needsAgent: NeedsAgentItem[] } {
+  const result = convertManifest(mv2Manifest, rulesFile);
+  return { manifest: result.manifest, needsAgent: result.needsAgent };
 }
 
 async function main() {
@@ -152,6 +102,10 @@ async function main() {
     process.exit(1);
   }
 
+  // Check if port already done (PORT_NOTES.md exists)
+  const portNotesPath = join(outputDir, 'PORT_NOTES.md');
+  const portAlreadyDone = existsSync(portNotesPath);
+  
   // Read manifest
   const manifestPath = join(specimenDir, 'manifest.json');
   if (!existsSync(manifestPath)) {
@@ -161,39 +115,81 @@ async function main() {
 
   const manifestV2 = readJsonFile(manifestPath) as ManifestV2;
 
-  // Convert to MV3
-  const manifestV3 = convertManifestV2toV3(manifestV2);
-
-  // Create output directory
-  mkdirSync(outputDir, { recursive: true });
-
-  // Copy all files from specimen
-  copyDirectory(specimenDir, outputDir);
-
-  // Write converted manifest
-  writeJsonFile(join(outputDir, 'manifest.json'), manifestV3);
-
-  // Write placeholder rules.json (DNR converter will populate)
-  writeJsonFile(join(outputDir, 'rules.json'), {
-    version: '1.0',
-    rules: []
-  });
-
-  // Write placeholder autopsy report (autopsy will populate)
-  const autopsy: AutopsyReport = {
+  // Determine output directories
+  const outputSpecimenDir = outputDir;
+  
+  // Read autopsy.json from specimen if exists
+  const autopsyPath = join(outputSpecimenDir, 'autopsy.json');
+  const autopsyDataRaw: any = existsSync(autopsyPath) 
+    ? readJsonFile(autopsyPath) 
+    : null;
+  
+  // Normalize autopsy format - extract issues from findings if present
+  let issues: AutopsyIssue[] = [];
+  if (autopsyDataRaw) {
+    if (autopsyDataRaw.findings && Array.isArray(autopsyDataRaw.findings)) {
+      // autopsy package format: findings with ruleId
+      issues = autopsyDataRaw.findings.map((f: any) => ({
+        rule: f.ruleId,
+        description: f.explanation,
+        files: [{ file: f.file, line: f.line, code: f.snippet }],
+        metadata: f.metadata
+      }));
+    } else if (autopsyDataRaw.issues && Array.isArray(autopsyDataRaw.issues)) {
+      // Resurrect format: issues array
+      issues = autopsyDataRaw.issues;
+    }
+  }
+  const autopsyData: AutopsyReport = {
     manifest_version: 2,
-    issues: []
+    issues
   };
-  writeJsonFile(join(outputDir, 'autopsy.json'), autopsy);
+
+  // Process WEB_REQUEST_BLOCKING_LISTENER findings and collect rules
+  const allRules: DNRRule[] = [];
+  const allNeedsAgent: NeedsAgentItem[] = [];
+  
+  for (const issue of autopsyData.issues) {
+    if (issue.rule === 'WEB_REQUEST_BLOCKING_LISTENER' && issue.metadata) {
+      const { rules, needsAgent } = convertListener(issue.metadata);
+      allRules.push(...rules);
+      allNeedsAgent.push(...needsAgent);
+    }
+  }
+
+  // Renumber rules starting from 1
+  const renumberedRules = allRules.map((rule, index) => ({
+    ...rule,
+    id: index + 1
+  }));
+
+  // Write rules.json as plain JSON array
+  writeJsonFile(join(outputSpecimenDir, 'rules.json'), renumberedRules);
+
+  // Convert manifest using dnr-converter
+  const { manifest, needsAgent } = convertManifestV2toV3(manifestV2, 'rules.json');
+  
+  // Merge needsAgent from manifest conversion and listener conversion
+  const mergedNeedsAgent = [...needsAgent, ...allNeedsAgent];
+  
+  // Write manifest
+  writeJsonFile(join(outputSpecimenDir, 'manifest.json'), manifest);
+
+  // Copy files (skip JS if port already done)
+  const excludeJs = portAlreadyDone;
+  copyDirectory(specimenDir, outputSpecimenDir, excludeJs);
+
+  // Write/update autopsy.json (preserve or overwrite)
+  writeJsonFile(join(outputSpecimenDir, 'autopsy.json'), autopsyData);
 
   // Write needs-agent.json
-  const needsAgent: NeedsAgent = {
-    required: false,
-    reasons: []
+  const needsAgentResult: NeedsAgent = {
+    required: mergedNeedsAgent.length > 0,
+    reasons: mergedNeedsAgent.map(item => item.reason)
   };
-  writeJsonFile(join(outputDir, 'needs-agent.json'), needsAgent);
+  writeJsonFile(join(outputSpecimenDir, 'needs-agent.json'), needsAgentResult);
 
-  console.log(`Resurrected ${basename(specimenDir)} to ${outputDir}`);
+  console.log(`${portAlreadyDone ? 'Updated' : 'Resurrected'} ${basename(specimenDir)} to ${outputSpecimenDir}`);
 }
 
 main().catch((err) => {
