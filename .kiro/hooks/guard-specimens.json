@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Guard specimens directory",
+      "description": "Block writes to specimens/ directory",
+      "trigger": "PreToolUse",
+      "matcher": ".*write.*",
+      "action": {
+        "type": "command",
+        "command": "node scripts/guard-specimens.mjs"
+      }
+    }
+  ]
+}

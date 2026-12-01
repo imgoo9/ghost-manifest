@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run seance quick tests on stop",
+      "description": "Run quick tests for seance package on session stop",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "node scripts/seance-gate.mjs"
+      }
+    }
+  ]
+}

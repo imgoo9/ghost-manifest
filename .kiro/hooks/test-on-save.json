@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests on save",
+      "description": "Run vitest tests for changed TypeScript files in packages",
+      "trigger": "PostFileSave",
+      "matcher": "^packages/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run --reporter=dot --changed"
+      }
+    }
+  ]
+}

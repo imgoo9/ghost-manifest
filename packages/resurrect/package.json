@@ -1,0 +1,23 @@
+{
+  "name": "resurrect",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "dist/cli.js",
+  "types": "dist/cli.d.ts",
+  "bin": {
+    "resurrect": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "vitest": "^5.1.2",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "autopsy": "workspace:../autopsy",
+    "dnr-converter": "workspace:../dnr-converter"
+  }
+}
