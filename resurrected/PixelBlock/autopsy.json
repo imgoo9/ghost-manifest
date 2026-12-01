@@ -1,0 +1,24 @@
+{
+  "manifest_version": 2,
+  "issues": [
+    {
+      "type": "background_persistent",
+      "file": "manifest.json",
+      "line": 0,
+      "description": "Persistent background script in MV2, converted to service worker in MV3"
+    },
+    {
+      "type": "web_request_blocking",
+      "file": "bg.js",
+      "line": 1,
+      "description": "webRequest blocking listener removed; covered by declarativeNetRequest rules"
+    },
+    {
+      "type": "extension_api_usage",
+      "file": "cs.js",
+      "line": 6,
+      "description": "chrome.extension.getURL() replaced with chrome.runtime.getURL()"
+    }
+  ],
+  "convertible": true
+}

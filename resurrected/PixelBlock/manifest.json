@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "PixelBlock",
+  "version": "0.0.17",
+  "description": "PixelBlock is a Gmail extension that blocks people from tracking when you open/read their emails.",
+  "permissions": [
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "*://*.googleusercontent.com/proxy/*",
+    "*://mail.google.com/*"
+  ],
+  "background": {
+    "service_worker": "bg.js",
+    "type": "module"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "scripts/*.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    },
+    {
+      "resources": [
+        "images/*.png"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    },
+    {
+      "resources": [
+        "styles/*.css"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://mail.google.com/*"
+      ],
+      "js": [
+        "cs.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "icons": {
+    "48": "images/logo48.png",
+    "128": "images/logo128.png"
+  }
+}
