@@ -2,23 +2,165 @@
   "manifest_version": 2,
   "issues": [
     {
-      "type": "background_persistent",
-      "file": "manifest.json",
-      "line": 0,
-      "description": "Persistent background script in MV2, converted to service worker in MV3"
+      "rule": "WEB_REQUEST_BLOCKING_LISTENER",
+      "description": "Blocking webRequest listener on onBeforeSendHeaders requires declarativeNetRequest in MV3.",
+      "files": [
+        {
+          "file": "bg.js",
+          "line": 1,
+          "code": " 1: chrome.webRequest.onBeforeSendHeaders.addListener(function(req){\n 2:   var blocking_response = {};\n 3:   // Determine whether to block this image request"
+        }
+      ],
+      "metadata": {
+        "eventName": "onBeforeSendHeaders",
+        "urlPatterns": [
+          "*://*.googleusercontent.com/proxy/*"
+        ],
+        "resourceTypes": [],
+        "extraInfoSpec": [
+          "requestHeaders",
+          "blocking"
+        ],
+        "returnBehaviors": [
+          "cancel"
+        ],
+        "conditions": [
+          {
+            "kind": "resourceType",
+            "value": "image"
+          }
+        ]
+      }
     },
     {
-      "type": "web_request_blocking",
-      "file": "bg.js",
-      "line": 1,
-      "description": "webRequest blocking listener removed; covered by declarativeNetRequest rules"
+      "rule": "DEPRECATED_EXTENSION_API",
+      "description": "chrome.extension.getURL is deprecated in MV3. Use chrome.runtime instead.",
+      "files": [
+        {
+          "file": "cs.js",
+          "line": 10,
+          "code": " 8:   // gmail.js\n 9:   var gmsrc = document.createElement('script');\n10:   gmsrc.src = chrome.extension.getURL('scripts/gmail.min.js');\n11:   document.getElementsByTagName('body')[0].appendChild(gmsrc);\n12: (empty line)"
+        }
+      ],
+      "metadata": {
+        "apiName": "getURL",
+        "occurrences": 1
+      }
     },
     {
-      "type": "extension_api_usage",
-      "file": "cs.js",
-      "line": 6,
-      "description": "chrome.extension.getURL() replaced with chrome.runtime.getURL()"
+      "rule": "DEPRECATED_EXTENSION_API",
+      "description": "chrome.extension.getURL is deprecated in MV3. Use chrome.runtime instead.",
+      "files": [
+        {
+          "file": "cs.js",
+          "line": 15,
+          "code": "13:   // main.js\n14:   var sm = document.createElement('script');\n15:   sm.src = chrome.extension.getURL('scripts/main.js');\n16:   document.getElementsByTagName('body')[0].appendChild(sm);\n17:   console.log('PixelBlock Ready!');"
+        }
+      ],
+      "metadata": {
+        "apiName": "getURL",
+        "occurrences": 2
+      }
+    },
+    {
+      "rule": "DEPRECATED_EXTENSION_API",
+      "description": "chrome.extension.getURL is deprecated in MV3. Use chrome.runtime instead.",
+      "files": [
+        {
+          "file": "cs.js",
+          "line": 21,
+          "code": "19:   // throw images in\n20:   var redEye = document.createElement('img');\n21:   redEye.src = chrome.extension.getURL('images/track-block.png');\n22:   redEye.id = 'red-eye';\n23:   redEye.style.display = 'none';"
+        }
+      ],
+      "metadata": {
+        "apiName": "getURL",
+        "occurrences": 3
+      }
+    },
+    {
+      "rule": "DEPRECATED_EXTENSION_API",
+      "description": "chrome.extension.getURL is deprecated in MV3. Use chrome.runtime instead.",
+      "files": [
+        {
+          "file": "cs.js",
+          "line": 34,
+          "code": "32:   var bs = document.createElement('script');\n33:   bs.id = 'bs-script';\n34:   bs.setAttribute('data-src', chrome.extension.getURL('scripts/bootstrap.js'));\n35:   document.getElementsByTagName('body')[0].appendChild(bs);\n36: (empty line)"
+        }
+      ],
+      "metadata": {
+        "apiName": "getURL",
+        "occurrences": 4
+      }
+    },
+    {
+      "rule": "DEPRECATED_EXTENSION_API",
+      "description": "chrome.extension.getURL is deprecated in MV3. Use chrome.runtime instead.",
+      "files": [
+        {
+          "file": "cs.js",
+          "line": 39,
+          "code": "37:   //add bootstrap css\n38:   var css = document.createElement('link');\n39:   css.href = chrome.extension.getURL('styles/bootstrap.css');\n40:   css.rel = 'stylesheet';\n41:   document.getElementsByTagName('body')[0].appendChild(css);"
+        }
+      ],
+      "metadata": {
+        "apiName": "getURL",
+        "occurrences": 5
+      }
+    },
+    {
+      "rule": "MANIFEST_VERSION",
+      "description": "This extension uses Manifest V2, which was disabled in Chrome 2025 and removed from the Web Store in August 2026.",
+      "files": [
+        {
+          "file": "manifest.json",
+          "line": 1,
+          "code": "  \"manifest_version\": 2,"
+        }
+      ]
+    },
+    {
+      "rule": "BACKGROUND_SCRIPTS",
+      "description": "This extension uses background scripts: bg.js. MV3 requires service workers instead.",
+      "files": [
+        {
+          "file": "manifest.json",
+          "line": 1,
+          "code": "  \"background\": {\n    \"scripts\": [\"bg.js\"]"
+        }
+      ]
+    },
+    {
+      "rule": "BACKGROUND_PERSISTENT",
+      "description": "Background persistent flag is only used in MV2. MV3 service workers are event-driven and cannot be persistent.",
+      "files": [
+        {
+          "file": "manifest.json",
+          "line": 1,
+          "code": "  \"background\": {\n    \"persistent\": true"
+        }
+      ]
+    },
+    {
+      "rule": "WEB_REQUEST_BLOCKING",
+      "description": "webRequestBlocking permission is required for blocking webRequest listeners. In MV3, use declarativeNetRequest instead.",
+      "files": [
+        {
+          "file": "manifest.json",
+          "line": 1,
+          "code": "  \"permissions\": [\"webRequestBlocking\"]"
+        }
+      ]
+    },
+    {
+      "rule": "WEB_ACCESSIBLE_RESOURCES_ARRAY",
+      "description": "MV2 uses a simple array for web_accessible_resources. MV3 requires an array of objects with resources and matches.",
+      "files": [
+        {
+          "file": "manifest.json",
+          "line": 1,
+          "code": "  \"web_accessible_resources\": [\"scripts/*.js\",\"images/*.png\",\"styles/*.css\"]"
+        }
+      ]
     }
-  ],
-  "convertible": true
+  ]
 }

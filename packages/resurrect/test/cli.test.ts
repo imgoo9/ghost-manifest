@@ -65,60 +65,24 @@ describe('resurrect CLI', () => {
     expect(manifest.permissions).toContain('declarativeNetRequestWithHostAccess');
   });
 
-  it('should convert webRequestBlocking to declarativeNetRequest with 2 rules', () => {
-    // First write proper autopsy.json with WEB_REQUEST_BLOCKING_LISTENER finding
-    const autopsyPath = join(outputDir, 'autopsy.json');
-    const autopsyData = {
-      manifest_version: 2,
-      findings: [
-        {
-          ruleId: 'WEB_REQUEST_BLOCKING_LISTENER',
-          severity: 'fatal',
-          file: 'bg.js',
-          line: 1,
-          snippet: 'chrome.webRequest.onBeforeSendHeaders.addListener...',
-          explanation: 'webRequest blocking listener detected',
-          fixRecipe: 'Convert to declarativeNetRequest',
-          metadata: {
-            eventName: 'onBeforeSendHeaders',
-            urlPatterns: ['*://*.googleusercontent.com/proxy/*'],
-            resourceTypes: ['image'],
-            extraInfoSpec: ['blocking', 'requestHeaders'],
-            returnBehaviors: ['cancel'],
-            conditions: [
-              { kind: 'resourceType', value: 'image' },
-              { kind: 'urlNotContains', value: 'safe-img-pbza' },
-              { kind: 'headerContains', header: 'referer', value: '//mail.google.com/' }
-            ]
-          }
-        }
-      ]
-    };
-    mkdirSync(outputDir, { recursive: true });
-    writeFileSync(autopsyPath, JSON.stringify(autopsyData, null, 2) + '\n');
-
-    // Run the resurrect command
+  it('should convert webRequestBlocking to declarativeNetRequest with rules from real autopsy', () => {
+    // Run the resurrect command - this will run autopsy on the original specimen
     const cliPath = resolve('./packages/resurrect/src/cli.ts');
     execSync(`npx tsx ${cliPath} "${specimenDir}" --out "${outputDir}"`, {
       stdio: 'inherit',
       cwd: './'
     });
 
-    // Check rules.json has 2 rules
+    // Check rules.json - real specimen only has 1 rule (no urlNotContains condition)
     const rules = JSON.parse(readFileSync(join(outputDir, 'rules.json'), 'utf8'));
     expect(Array.isArray(rules)).toBe(true);
-    expect(rules.length).toBe(2);
+    expect(rules.length).toBe(1);
 
-    // Rule 1: allow safe-img-pbza (urlNotContains creates an allow rule)
-    const safeRule = rules.find((r: any) => r.condition.urlFilter?.includes('safe-img-pbza'));
-    expect(safeRule).toBeDefined();
-    expect(safeRule.action.type).toBe('allow');
-
-    // Rule 2: block ||googleusercontent.com/proxy/ with initiatorDomains mail.google.com
-    const blockRule = rules.find((r: any) => r.condition.urlFilter?.includes('googleusercontent.com/proxy'));
-    expect(blockRule).toBeDefined();
+    // Rule 1: block ||googleusercontent.com/proxy/ with image resourceType
+    const blockRule = rules[0];
     expect(blockRule.action.type).toBe('block');
-    expect(blockRule.condition.initiatorDomains).toContain('mail.google.com');
+    expect(blockRule.condition.resourceTypes).toContain('image');
+    expect(blockRule.condition.urlFilter).toBe('||googleusercontent.com/proxy/');
 
     // Check manifest has declarative_net_request.rule_resources
     const manifest = JSON.parse(readFileSync(join(outputDir, 'manifest.json'), 'utf8'));
@@ -137,5 +101,30 @@ describe('resurrect CLI', () => {
         cwd: './'
       });
     }).toThrow();
+  });
+
+  it('should run autopsy on original specimen even when output contains PORT_NOTES.md and empty autopsy.json', () => {
+    // Create output dir with PORT_NOTES.md and empty autopsy (no findings)
+    mkdirSync(outputDir, { recursive: true });
+    writeFileSync(join(outputDir, 'PORT_NOTES.md'), '# Port Notes');
+    writeFileSync(join(outputDir, 'autopsy.json'), JSON.stringify({ manifest_version: 2, issues: [] }, null, 2) + '\n');
+
+    // Run the resurrect command
+    const cliPath = resolve('./packages/resurrect/src/cli.ts');
+    execSync(`npx tsx ${cliPath} "${specimenDir}" --out "${outputDir}"`, {
+      stdio: 'inherit',
+      cwd: './'
+    });
+
+    // Verify autopsy.json was regenerated with actual findings from original specimen
+    const autopsyData = JSON.parse(readFileSync(join(outputDir, 'autopsy.json'), 'utf8'));
+    expect(autopsyData.issues).toBeDefined();
+    expect(autopsyData.issues.length).toBeGreaterThan(0);
+
+    // Verify rules.json has rules from real specimen (1 rule, no urlNotContains)
+    const rules = JSON.parse(readFileSync(join(outputDir, 'rules.json'), 'utf8'));
+    expect(Array.isArray(rules)).toBe(true);
+    expect(rules.length).toBe(1);
+    expect(rules[0].action.type).toBe('block');
   });
 });

@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, copyFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
 import { resolve, join, basename } from 'path';
 import { convertListener, convertManifest, DNRRule, NeedsAgentItem, ListenerMetadata } from '../../dnr-converter/dist/index.js';
+import { analyzeExtension } from '../../autopsy/dist/index.js';
 
 // Types
 interface ManifestV2 {
@@ -118,28 +119,14 @@ async function main() {
   // Determine output directories
   const outputSpecimenDir = outputDir;
   
-  // Read autopsy.json from specimen if exists
-  const autopsyPath = join(outputSpecimenDir, 'autopsy.json');
-  const autopsyDataRaw: any = existsSync(autopsyPath) 
-    ? readJsonFile(autopsyPath) 
-    : null;
-  
-  // Normalize autopsy format - extract issues from findings if present
-  let issues: AutopsyIssue[] = [];
-  if (autopsyDataRaw) {
-    if (autopsyDataRaw.findings && Array.isArray(autopsyDataRaw.findings)) {
-      // autopsy package format: findings with ruleId
-      issues = autopsyDataRaw.findings.map((f: any) => ({
-        rule: f.ruleId,
-        description: f.explanation,
-        files: [{ file: f.file, line: f.line, code: f.snippet }],
-        metadata: f.metadata
-      }));
-    } else if (autopsyDataRaw.issues && Array.isArray(autopsyDataRaw.issues)) {
-      // Resurrect format: issues array
-      issues = autopsyDataRaw.issues;
-    }
-  }
+  // Always run autopsy on original specimen to get current findings
+  const originalAutopsy = await analyzeExtension(specimenDir);
+  const issues: AutopsyIssue[] = originalAutopsy.findings.map((f: any) => ({
+    rule: f.ruleId,
+    description: f.explanation,
+    files: [{ file: f.file, line: f.line, code: f.snippet }],
+    metadata: f.metadata
+  }));
   const autopsyData: AutopsyReport = {
     manifest_version: 2,
     issues

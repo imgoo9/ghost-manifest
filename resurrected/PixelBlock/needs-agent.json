@@ -1,4 +1,4 @@
 {
-  "needs_agent": false,
-  "reason": "All migration rules were successfully applied. webRequest blocking is now handled by declarativeNetRequest (empty ruleset), and chrome.extension.getURL() usage was replaced with chrome.runtime.getURL(). No unconvertible code detected."
+  "required": false,
+  "reasons": []
 }

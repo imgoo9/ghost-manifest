@@ -287,12 +287,26 @@ export function convertListener(meta: ListenerMetadata): ConversionResult {
     
     const conditions: DNRCondition = {};
     
-    // Map resource types
+    // Map resource types from meta.resourceTypes array
+    const resourceTypesSet = new Set<string>();
     if (meta.resourceTypes && meta.resourceTypes.length > 0) {
       const mappedTypes = meta.resourceTypes.map(mapResourceType).filter((t): t is string => t !== null);
-      if (mappedTypes.length > 0) {
-        conditions.resourceTypes = mappedTypes;
+      mappedTypes.forEach(t => resourceTypesSet.add(t));
+    }
+    
+    // Also process conditions for resourceType (e.g., from 'image' in conditions array)
+    for (const cond of meta.conditions) {
+      if (cond.kind === 'resourceType' && cond.value) {
+        const mapped = mapResourceType(cond.value);
+        if (mapped) {
+          resourceTypesSet.add(mapped);
+        }
       }
+    }
+    
+    // Set the final resourceTypes array
+    if (resourceTypesSet.size > 0) {
+      conditions.resourceTypes = Array.from(resourceTypesSet);
     }
     
     // Process conditions
