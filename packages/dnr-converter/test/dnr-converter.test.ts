@@ -142,6 +142,23 @@ describe('convertListener', () => {
     expect(result.rules[0].condition.resourceTypes).toContain('image');
   });
 
+  it('does not emit requestHeaders when headerContains converted to initiatorDomains', () => {
+    const meta = {
+      eventName: 'onBeforeRequest',
+      urlPatterns: ['*://*.googleusercontent.com/proxy/*'],
+      resourceTypes: ['image'],
+      extraInfoSpec: ['blocking'],
+      returnBehaviors: ['cancel'],
+      conditions: [
+        { kind: 'headerContains', header: 'referer', value: '//mail.google.com/' }
+      ]
+    };
+    
+    const result = convertListener(meta);
+    expect(result.rules[0].condition.initiatorDomains).toContain('mail.google.com');
+    expect(result.rules[0].condition.requestHeaders).toBeUndefined();
+  });
+
   it('returns needsAgent for modifyHeaders with dynamic classification', () => {
     const meta = {
       eventName: 'onBeforeSendHeaders',
@@ -216,6 +233,126 @@ describe('convertManifest', () => {
     
     const result = convertManifest(mv2);
     expect(result.manifest.action).toEqual({ default_title: 'Test' });
+  });
+
+  it('adds enabled: true to rule_resources', () => {
+    const mv2 = {
+      manifest_version: 2,
+      name: 'Test',
+      version: '1.0.0',
+      permissions: ['webRequest', 'webRequestBlocking']
+    } as any;
+    
+    const result = convertManifest(mv2);
+    expect(result.manifest.declarative_net_request!.rule_resources[0].enabled).toBe(true);
+  });
+
+  it('moves host patterns from permissions to host_permissions (PixelBlock case)', () => {
+    const mv2 = {
+      manifest_version: 2,
+      name: 'PixelBlock',
+      version: '0.0.17',
+      permissions: [
+        '*://*.googleusercontent.com/proxy/*', 'webRequest', 'webRequestBlocking'
+      ]
+    } as any;
+    
+    const result = convertManifest(mv2);
+    expect(result.manifest.permissions).not.toContain('*://*.googleusercontent.com/proxy/*');
+    expect(result.manifest.permissions).toContain('declarativeNetRequestWithHostAccess');
+    expect(result.manifest.host_permissions).toContain('*://*.googleusercontent.com/proxy/*');
+  });
+
+  it('moves all host patterns from permissions to host_permissions', () => {
+    const mv2 = {
+      manifest_version: 2,
+      name: 'Test',
+      version: '1.0.0',
+      permissions: [
+        '*://*.example.com/*', '*://*.test.org/*', 'storage', 'webRequest', 'webRequestBlocking'
+      ]
+    } as any;
+    
+    const result = convertManifest(mv2);
+    expect(result.manifest.permissions).not.toContain('*://*.example.com/*');
+    expect(result.manifest.permissions).not.toContain('*://*.test.org/*');
+    expect(result.manifest.host_permissions).toContain('*://*.example.com/*');
+    expect(result.manifest.host_permissions).toContain('*://*.test.org/*');
+    expect(result.manifest.host_permissions).not.toContain('storage');
+  });
+
+  it('keeps content script matches in host_permissions separately from host patterns', () => {
+    const mv2 = {
+      manifest_version: 2,
+      name: 'Test',
+      version: '1.0.0',
+      permissions: ['webRequest', 'webRequestBlocking'],
+      content_scripts: [
+        {
+          matches: ['*://mail.google.com/*'],
+          js: ['cs.js']
+        }
+      ]
+    } as any;
+    
+    const result = convertManifest(mv2);
+    expect(result.manifest.host_permissions).toContain('*://mail.google.com/*');
+  });
+
+  it('converts web_accessible_resources string array to object with content script matches', () => {
+    const mv2 = {
+      manifest_version: 2,
+      name: 'Test',
+      version: '1.0.0',
+      permissions: ['webRequest', 'webRequestBlocking'],
+      content_scripts: [
+        {
+          matches: ['*://mail.google.com/*'],
+          js: ['cs.js']
+        }
+      ],
+      web_accessible_resources: ['scripts/*.js', 'images/*.png', 'styles/*.css']
+    } as any;
+    
+    const result = convertManifest(mv2);
+    expect(Array.isArray(result.manifest.web_accessible_resources)).toBe(true);
+    const wares = result.manifest.web_accessible_resources![0];
+    expect(wares.resources).toEqual(['scripts/*.js', 'images/*.png', 'styles/*.css']);
+    expect(wares.matches).toEqual(['*://mail.google.com/*']);
+  });
+
+  it('converts web_accessible_resources with content script matches when available', () => {
+    const mv2 = {
+      manifest_version: 2,
+      name: 'PixelBlock',
+      version: '0.0.17',
+      permissions: ['webRequest', 'webRequestBlocking'],
+      content_scripts: [
+        {
+          matches: ['*://mail.google.com/*'],
+          js: ['cs.js']
+        }
+      ],
+      web_accessible_resources: ['scripts/*.js', 'images/*.png', 'styles/*.css']
+    } as any;
+    
+    const result = convertManifest(mv2);
+    expect(result.manifest.web_accessible_resources).toBeDefined();
+    const wares = result.manifest.web_accessible_resources![0];
+    expect(wares.resources).toEqual(['scripts/*.js', 'images/*.png', 'styles/*.css']);
+    expect(wares.matches).toEqual(['*://mail.google.com/*']);
+  });
+
+  it('does not emit needsAgent for declarativeNetRequest when rules are properly configured', () => {
+    const mv2 = {
+      manifest_version: 2,
+      name: 'Test',
+      version: '1.0.0',
+      permissions: ['webRequest', 'webRequestBlocking']
+    } as any;
+    
+    const result = convertManifest(mv2);
+    expect(result.needsAgent).toEqual([]);
   });
 });
 

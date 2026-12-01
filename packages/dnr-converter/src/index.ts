@@ -69,6 +69,7 @@ export interface MV2Manifest {
     scripts?: string[];
     page?: string;
     persistent?: boolean;
+    serviceWorker?: string;
   };
   browserAction?: object;
   pageAction?: object;
@@ -95,7 +96,7 @@ export interface MV3Manifest {
     css?: string[];
   }>;
   content_security_policy?: { extension_pages: string; sandbox?: string };
-  declarative_net_request?: { rule_resources: Array<{ id: string; path: string }> };
+  declarative_net_request?: { rule_resources: Array<{ id: string; path: string; enabled?: boolean }> };
   web_accessible_resources?: Array<{ resources: string[]; matches: string[] }>;
 }
 
@@ -332,13 +333,8 @@ export function convertListener(meta: ListenerMetadata): ConversionResult {
             conditions.initiatorDomains.push(domain);
           }
         }
-        
-        // For headerContains, we also need to add requestHeaders condition
-        if (!conditions.requestHeaders) conditions.requestHeaders = [];
-        conditions.requestHeaders.push({
-          header: cond.header,
-          regex: cond.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-        });
+        // Note: do NOT emit requestHeaders condition when initiatorDomains is set
+        // since the referer headerContains has been converted to initiatorDomains
       }
     }
     
@@ -401,34 +397,31 @@ export function convertManifest(mv2Manifest: MV2Manifest, rulesFile: string = 'd
   
   if (hasWebRequestBlocking) {
     const newPermissions: string[] = [];
+    const hostPatterns: string[] = [];
+    
     for (const p of permissions) {
       if (p === 'webRequest' || p === 'webRequestBlocking') {
         // Skip - will add declarativeNetRequestWithHostAccess
         continue;
       }
-      // Remove overly broad permissions, replace with declarativeNetRequest
-      if (p === '*://*/*') {
-        continue;
+      // Capture host patterns from permissions to move to host_permissions
+      if (p.includes('://')) {
+        hostPatterns.push(p);
+      } else {
+        newPermissions.push(p);
       }
-      newPermissions.push(p);
     }
     
     mv3Manifest.permissions = newPermissions;
-    mv3Manifest.host_permissions = hostPermissions;
+    mv3Manifest.host_permissions = [...hostPatterns, ...hostPermissions];
     
     // Add declarativeNetRequestWithHostAccess
     mv3Manifest.permissions!.push('declarativeNetRequestWithHostAccess');
     mv3Manifest.declarative_net_request = {
       rule_resources: [
-        { id: 'ruleset_1', path: rulesFile }
+        { id: 'ruleset_1', path: rulesFile, enabled: true }
       ]
     };
-    
-    // Note: if rules are generated dynamically, add needsAgent item
-    needsAgent.push({
-      reason: 'declarativeNetRequest configured',
-      explanation: 'If rules require runtime modification, use chrome.declarativeNetRequest.updateDynamicRules'
-    });
   } else {
     mv3Manifest.permissions = permissions;
     if (hostPermissions.length > 0) {
@@ -491,20 +484,28 @@ export function convertManifest(mv2Manifest: MV2Manifest, rulesFile: string = 'd
       });
     }
     
+    const sandbox = typeof mv2Manifest.contentSecurityPolicy === 'object' ? mv2Manifest.contentSecurityPolicy.sandbox : undefined;
+    
     mv3Manifest.content_security_policy = {
       extension_pages: cspString.replace(/'unsafe-eval'/g, '').replace(/'unsafe-inline'/g, ''),
-      sandbox: mv2Manifest.contentSecurityPolicy.sandbox as string | undefined
+      sandbox
     };
   }
   
   // Process web_accessible_resources
-  if (mv2Manifest.webAccessibleResources) {
-    const resources = mv2Manifest.webAccessibleResources;
+  // Handle both camelCase (webAccessibleResources) and snake_case (web_accessible_resources)
+  const wares = mv2Manifest.webAccessibleResources || (mv2Manifest as any).web_accessible_resources;
+  if (wares) {
+    const resources = wares;
     if (Array.isArray(resources) && resources.length > 0) {
       if (typeof resources[0] === 'string') {
         // MV2 array form - convert to object array
+        // Use content script matches if available, otherwise <all_urls>
+        const matches = mv2Manifest.content_scripts && mv2Manifest.content_scripts.length > 0
+          ? mv2Manifest.content_scripts.flatMap(cs => cs.matches)
+          : ['<all_urls>'];
         mv3Manifest.web_accessible_resources = [
-          { resources: resources as string[], matches: ['<all_urls>'] }
+          { resources: resources as string[], matches }
         ];
       } else {
         // Already object form, keep as is
